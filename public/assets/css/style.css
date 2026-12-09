@@ -1,0 +1,443 @@
+/*
+ * SBA Portal — Community Project
+ * Shell styles for the authenticated app layout.
+ * Class names mirror the original portal template
+ * (.app-sidebar, .side-menu__item, .main-navbar, .wave, …) and the
+ * color values were taken from the original portal stylesheet:
+ * green gradient chrome (#4CAF50 → #66BB6A), light app background
+ * (#f2f1f9), white sidebar with lavender active items (#f1f0fb).
+ */
+
+/* ===== Page scaffold ===== */
+body.app {
+  font-family: "Muli", "Poppins", "Segoe UI", sans-serif;
+  font-size: 14px;
+  color: #68686b;
+  background: #f2f1f9;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.main-wrapper {
+  display: flex;
+  min-height: 100vh;
+  min-width: 0;
+  overflow-x: clip; /* never let wide tables create page-level scroll */
+}
+
+.page {
+  position: relative;
+}
+
+/* ===== Loader ===== */
+#spinner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.9);
+  z-index: 99999;
+}
+
+#spinner::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border: 4px solid #e3e8f0;
+  border-top-color: #4caf50;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ===== Header wave decoration (original: animated green gradient) ===== */
+.wave {
+  position: fixed;
+  right: 0;
+  width: 100%;
+  height: 500px;
+  margin-top: -316px;
+  transform-origin: 50% 48%;
+  border-radius: 0;
+  background: linear-gradient(to bottom right, #4caf50, #66bb6a);
+  opacity: 0.12;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.wave.-three {
+  top: 466px;
+  animation: drift 7000ms infinite linear;
+}
+
+@keyframes drift {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ===== Main navbar (original: green gradient, 65px, fixed) ===== */
+.main-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 65px;
+  z-index: 1003;
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+  background: linear-gradient(to bottom right, #4caf50, #66bb6a);
+  box-shadow: 0 2px 17px 2px rgba(0, 0, 0, 0.2);
+}
+
+.main-navbar .header-brand {
+  color: #fff;
+  text-decoration: none;
+  letter-spacing: 1px;
+  min-width: 130px;
+}
+
+.main-navbar .app-sidebar__toggle {
+  color: #ffffff;
+  font-size: 1.15rem;
+  padding: 0 15px;
+  line-height: 2.4;
+  cursor: pointer;
+  list-style: none;
+}
+
+.main-navbar .app-sidebar__toggle::before {
+  content: "\f0c9";
+  font-family: "Font Awesome 5 Free";
+  font-weight: 900;
+}
+
+.main-navbar .navbar-nav.navbar-right {
+  margin-left: auto;
+  margin-bottom: 0;
+}
+
+.main-navbar .nav-link {
+  color: rgba(255, 255, 255, 0.92);
+  cursor: pointer;
+}
+
+.main-navbar .nav-link.nav-link-lg i {
+  font-size: 1.1rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  background: #f7f7fa;
+  border-radius: 50%;
+  color: #5c6061;
+  line-height: 2rem;
+  text-align: center;
+}
+
+/* ===== Sidebar (original: white, 250px, right border) ===== */
+.app-sidebar {
+  position: fixed;
+  top: 70px;
+  left: 0;
+  bottom: 0;
+  width: 250px;
+  background: #ffffff;
+  border-right: 1px solid #e6eaea;
+  z-index: 999;
+  transition: transform 0.25s ease;
+  overflow-y: auto;
+}
+
+.app-sidebar__user {
+  padding: 1.1rem 1rem 0.9rem;
+}
+
+.app-sidebar__user .avatar-xl {
+  width: 84px;
+  height: 84px;
+  border: 3px solid #4caf50;
+  padding: 2px;
+  background: #fff;
+}
+
+.app-sidebar__user h6 {
+  font-size: 0.86rem;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+/* ===== Side menu (original values) ===== */
+.side-menu {
+  list-style: none;
+  padding: 0;
+  margin-bottom: 0;
+  padding-bottom: 40px;
+}
+
+.side-menu__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 12px 19px 12px 34px;
+  font-size: 14px;
+  font-weight: 400;
+  color: #68686b;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.side-menu__item:hover,
+.side-menu__item.active {
+  color: #4caf50;
+  background: #f1f0fb;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.side-menu__item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 3px;
+  background: #4caf50;
+}
+
+.side-menu__icon {
+  width: 30px;
+  height: 30px;
+  line-height: 30px;
+  text-align: center;
+  vertical-align: middle;
+  border-radius: 50%;
+  margin-right: 8px;
+  margin-left: -8px;
+  color: #4caf50;
+  font-size: 16px;
+}
+
+/* Sidebar collapsed (desktop toggle + mobile off-canvas) */
+body.sidebar-collapsed .app-sidebar {
+  transform: translateX(-100%);
+}
+
+body.sidebar-collapsed .app-content,
+body.sidebar-collapsed .main-footer {
+  margin-left: 0;
+}
+
+@media (max-width: 991.98px) {
+  .app-sidebar {
+    transform: translateX(-100%);
+    box-shadow: 0 0 40px rgba(15, 30, 60, 0.18);
+  }
+
+  body.sidebar-open .app-sidebar {
+    transform: translateX(0);
+  }
+
+  body.sidebar-open::before {
+    content: "";
+    position: fixed;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #000;
+    opacity: 0.6;
+    z-index: 891;
+  }
+
+  .app-content,
+  .main-footer {
+    margin-left: 0 !important;
+  }
+}
+
+/* ===== App content ===== */
+.app-content {
+  margin-left: 250px;
+  margin-top: 70px;
+  padding: 1.4rem 1.5rem 2rem;
+  min-height: calc(100vh - 70px);
+  min-width: 0; /* flex item: allow .table-responsive to scroll internally */
+  width: 100%;
+  transition: margin-left 0.25s ease;
+}
+
+body.sidebar-collapsed .app-content {
+  margin-left: 0;
+}
+
+/* ===== Page header (original: green gradient strip, white title) ===== */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 1.5rem 0;
+  padding: 10px 15px;
+  border-radius: 7px;
+  position: relative;
+  min-height: 50px;
+  background: linear-gradient(to bottom right, #4caf50, #66bb6a);
+}
+
+.page-header .page-title {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 2.5rem;
+  position: relative;
+  color: #fff;
+}
+
+.breadcrumb {
+  background: transparent;
+  padding: 0.35rem 0 0;
+  margin: 0;
+  font-size: 12px;
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+  content: "/";
+  color: #4caf50;
+}
+
+.breadcrumb-item a {
+  color: #f4fff4;
+}
+
+.breadcrumb-item.active {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.breadcrumb-item.active::before {
+  color: #4caf50;
+}
+
+/* ===== Cards (original values) ===== */
+.card {
+  background-color: #fff;
+  border: none;
+  position: relative;
+  margin-bottom: 30px;
+  border-radius: 7px;
+  box-shadow: 0 2px 17px 2px rgba(0, 0, 0, 0.04);
+}
+
+.shadow-sm {
+  box-shadow: 0 2px 17px 2px rgba(0, 0, 0, 0.04) !important;
+}
+
+/* ===== Tables ===== */
+.table thead th {
+  border-bottom: 1px solid #e6eaea;
+  border-top: 0;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #68686b;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table td {
+  vertical-align: middle;
+  font-size: 0.9rem;
+  color: #2c3e50;
+}
+
+.table-hover tbody tr:hover {
+  background-color: #f0f0f5;
+}
+
+/* ===== Footer (original: white strip) ===== */
+.main-footer {
+  margin-left: 250px;
+  padding: 20px 30px;
+  text-align: center;
+  color: #68686b;
+  font-size: 14px;
+  background-color: #fff;
+  border-top: 1px solid #e6eaea;
+  margin-top: auto;
+  transition: margin-left 0.25s ease;
+}
+
+/* ===== Back to top ===== */
+#back-to-top {
+  position: fixed;
+  right: 18px;
+  bottom: 22px;
+  z-index: 998;
+  display: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #4caf50;
+  color: #fff;
+  text-align: center;
+  line-height: 40px;
+  box-shadow: 0 6px 16px rgba(76, 175, 80, 0.35);
+}
+
+#back-to-top.visible {
+  display: block;
+  animation: fadeUp 0.2s ease both;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ===== Empty states ===== */
+.empty-state {
+  padding: 1.5rem 0.5rem;
+}
+
+/* ===== Print papers ===== */
+.paper-sheet {
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  padding: 1.75rem;
+}
+
+@media print {
+  .app-sidebar,
+  .main-navbar,
+  .main-footer,
+  #back-to-top,
+  .toast-container,
+  .no-print,
+  .wave {
+    display: none !important;
+  }
+
+  .app-content {
+    margin: 0;
+    padding: 0;
+  }
+}

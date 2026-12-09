@@ -1,0 +1,265 @@
+// SBA Portal — Community Project
+// Prisma schema — PostgreSQL (deploy target: Supabase).
+// SBA Portal — Community Project
+// SQLite twin of schema.prisma for quick local runs (`npm run db:push:local`).
+// ownership in the service layer. See supabase/policies.sql for optional
+// Row Level Security policies on top.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Platform super-admins (created on first run at /setup — the app
+// ships with NO built-in accounts or data)
+// ─────────────────────────────────────────────────────────────
+model Admin {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("admins")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Schools — tenants. Log in with EMIS code + password.
+// currentAcademicYear is the school's working year (admin-controlled),
+// used by every academic-year-scoped screen instead of hardcoded years.
+// ─────────────────────────────────────────────────────────────
+model School {
+  id                  Int              @id @default(autoincrement())
+  emisCode            String           @unique
+  passwordHash        String
+  name                String
+  level               String // Primary | Middle | High
+  zone                String // Summer Zone | Winter Zone
+  district            String
+  tehsil              String
+  headTeacher         String
+  phone               String?
+  email               String?
+  currentAcademicYear String           @default("2026-27")
+  isActive            Boolean          @default(true)
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+  students            Student[]
+  results             Result[]
+  papers              Paper[]
+  promotions          PromotionBatch[]
+
+  @@map("schools")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Grades (Grade-1 … Grade-8) — reference data created at setup
+// ─────────────────────────────────────────────────────────────
+model Grade {
+  id       Int                 @id @default(autoincrement())
+  name     String              @unique // Grade-1 … Grade-8
+  order    Int                 @unique
+  students Student[]
+  results  Result[]
+  items    ItemBankQuestion[]
+  papers   Paper[]
+  subjects SubjectGrade[]
+
+  @@map("grades")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Subjects — reference data created at setup (editable by admin)
+// ─────────────────────────────────────────────────────────────
+model Subject {
+  id      Int                 @id @default(autoincrement())
+  name    String              @unique // English, Urdu, Mathematics, …
+  hasUrdu Boolean             @default(false) // subject itself taught in Urdu medium
+  grades  SubjectGrade[]
+  items   ItemBankQuestion[]
+  results Result[]
+  papers  Paper[]
+
+  @@map("subjects")
+}
+
+model SubjectGrade {
+  subjectId Int
+  gradeId   Int
+  subject   Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  grade     Grade   @relation(fields: [gradeId], references: [id], onDelete: Cascade)
+
+  @@id([subjectId, gradeId])
+  @@map("subject_grade")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Students — belong to a school; auto Student ID: {EMIS}-C{grade}-{roll}
+// ─────────────────────────────────────────────────────────────
+model Student {
+  id           Int       @id @default(autoincrement())
+  studentCode  String    @unique
+  studentName  String
+  fatherName   String?
+  academicYear String
+  gradeId      Int
+  grade        Grade     @relation(fields: [gradeId], references: [id])
+  section      String?
+  gender       String? // Male | Female | Other
+  dateOfBirth  DateTime?
+  bForm        String?
+  status       String    @default("active") // active | promoted | retained | archived
+  schoolId     Int
+  school       School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  results      Result[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([schoolId, gradeId])
+  @@map("students")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Item bank — MCQ / RRQ / ERQ questions for paper generation.
+// Global (platform-wide, admin-managed) — NOT school-scoped.
+// English + Urdu variants, Nastaliq rendering supported.
+// ─────────────────────────────────────────────────────────────
+model ItemBankQuestion {
+  id            Int      @id @default(autoincrement())
+  gradeId       Int
+  grade         Grade    @relation(fields: [gradeId], references: [id], onDelete: Cascade)
+  subjectId     Int
+  subject       Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  type          String // MCQ | RRQ | ERQ
+  questionEn    String
+  questionUr    String?
+  optionAEn     String?
+  optionBEn     String?
+  optionCEn     String?
+  optionDEn     String?
+  optionAUr     String?
+  optionBUr     String?
+  optionCUr     String?
+  optionDUr     String?
+  correctOption String? // A | B | C | D
+  answerNotes   String? // model answer for RRQ/ERQ
+  marks         Int      @default(1)
+  semester      Int? // 1 | 2 (null = both)
+  difficulty    String   @default("medium") // easy | medium | hard
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  @@index([gradeId, subjectId, type])
+  @@map("item_bank_questions")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Paper generation controls — which paper types/grades/subjects
+// are currently enabled (admin-configured windows)
+// ─────────────────────────────────────────────────────────────
+model PaperControl {
+  id           Int      @id @default(autoincrement())
+  paperType    String // formative | semester
+  semester     Int? // 1 | 2 (null = both semesters)
+  gradeIds     String // JSON array of grade ids
+  subjectIds   String // JSON array of subject ids
+  zone         String? // optional zone restriction (Summer/Winter)
+  academicYear String
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  @@map("paper_controls")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Results — per student / subject / semester
+// ─────────────────────────────────────────────────────────────
+model Result {
+  id            Int          @id @default(autoincrement())
+  studentId     Int
+  student       Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  gradeId       Int
+  grade         Grade        @relation(fields: [gradeId], references: [id])
+  subjectId     Int
+  subject       Subject      @relation(fields: [subjectId], references: [id])
+  schoolId      Int
+  school        School       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  academicYear  String
+  semester      Int // 1 | 2
+  paperType     String       @default("semester") // formative | semester
+  month         String       @default("") // for formative papers ("" = semester paper)
+  paperId       Int? // generated paper the result belongs to
+  totalMarks    Int
+  obtainedMarks Int
+  resultType    String       @default("manual") // manual | auto
+  remarks       String?
+  createdAt     DateTime     @default(now())
+  details       ResultItem[]
+
+  @@unique([studentId, subjectId, semester, paperType, month, academicYear])
+  @@index([schoolId, gradeId])
+  @@map("results")
+}
+
+// Per-question marks for auto (paper-based) results
+model ResultItem {
+  id       Int    @id @default(autoincrement())
+  resultId Int
+  result   Result @relation(fields: [resultId], references: [id], onDelete: Cascade)
+  itemId   Int // item bank question id
+  marks    Int
+
+  @@unique([resultId, itemId])
+  @@map("result_items")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Generated papers log (paper generator history)
+// ─────────────────────────────────────────────────────────────
+model Paper {
+  id           Int      @id @default(autoincrement())
+  schoolId     Int
+  school       School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  gradeId      Int
+  grade        Grade    @relation(fields: [gradeId], references: [id])
+  subjectId    Int
+  subject      Subject  @relation(fields: [subjectId], references: [id])
+  academicYear String
+  paperType    String   @default("semester") // formative | semester
+  month        String? // January…December (formative)
+  semester     Int // 1 | 2
+  medium       String // English | Urdu
+  totalMarks   Int
+  mcqCount     Int      @default(0)
+  crqCount     Int      @default(0)
+  itemIds      String // JSON array of used item ids
+  createdAt    DateTime @default(now())
+
+  @@index([schoolId])
+  @@map("papers")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Promotion batches — bulk/single student promotions with undo
+// ─────────────────────────────────────────────────────────────
+model PromotionBatch {
+  id          Int      @id @default(autoincrement())
+  schoolId    Int
+  school      School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  studentIds  String // JSON array of student ids at promotion time
+  fromGradeId Int
+  toGradeId   Int
+  fromYear    String
+  toYear      String
+  remark      String?
+  createdAt   DateTime @default(now())
+
+  @@index([schoolId])
+  @@map("promotion_batches")
+}

@@ -1,0 +1,23 @@
+/*
+ * SBA Portal — Community Project
+ * Sidebar menu helpers (mirrors the original sidemenu.css asset).
+ */
+
+.side-menu::-webkit-scrollbar {
+  display: none;
+}
+
+.app-sidebar .user-pro-body h6 {
+  word-break: break-word;
+}
+
+@media (max-width: 991.98px) {
+  body.sidebar-open::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 30, 60, 0.35);
+    z-index: 998;
+    pointer-events: none;
+  }
+}

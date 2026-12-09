@@ -1,0 +1,247 @@
+/*
+ * SBA Portal — Community Project
+ * Super-admin console theme (distinct from the school portal):
+ * dark forest sidebar, green accents, responsive off-canvas layout.
+ */
+
+.admin-body {
+  min-height: 100vh;
+  background: #f3f6f4;
+  font-family: "Poppins", "Segoe UI", sans-serif;
+}
+
+/* ── Sidebar ── */
+.admin-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 244px;
+  z-index: 1040;
+  background: linear-gradient(180deg, #16281f 0%, #1d3327 100%);
+  color: #d7e5db;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s ease;
+}
+
+.admin-sidebar .admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 1.1rem 1.1rem 1rem;
+  color: #fff;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.admin-sidebar .admin-brand img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid #5bb65f;
+  background: #fff;
+}
+
+.admin-sidebar .admin-brand strong {
+  font-size: 1.05rem;
+  letter-spacing: 0.5px;
+}
+
+.admin-sidebar .admin-brand small {
+  display: block;
+  font-size: 0.66rem;
+  color: #9fbfa8;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.admin-menu {
+  list-style: none;
+  margin: 0.9rem 0.8rem 1rem;
+  padding: 0;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.admin-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.68rem 0.9rem;
+  margin-bottom: 0.18rem;
+  border-radius: 9px;
+  color: #cfe0d4;
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.18s ease;
+}
+
+.admin-menu__item i {
+  width: 20px;
+  text-align: center;
+}
+
+.admin-menu__item:hover {
+  background: rgba(91, 182, 95, 0.16);
+  color: #fff;
+}
+
+.admin-menu__item.active {
+  background: #2f7a44;
+  color: #fff;
+  box-shadow: inset 3px 0 0 #7ed487;
+}
+
+.admin-sidebar .admin-foot {
+  padding: 0.9rem 1.1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.78rem;
+  color: #9fbfa8;
+}
+
+/* ── Topbar + content ── */
+.admin-main {
+  margin-left: 244px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.25s ease;
+}
+
+.admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1.5rem;
+  background: #fff;
+  border-bottom: 1px solid #e3e9e5;
+}
+
+.admin-topbar .admin-burger {
+  display: none;
+  border: 1px solid #d7e0da;
+  background: #fff;
+  border-radius: 8px;
+  width: 40px;
+  height: 38px;
+  color: #2f4a38;
+}
+
+.admin-topbar .admin-title {
+  font-weight: 600;
+  color: #22352a;
+  margin: 0;
+}
+
+.admin-topbar .admin-who {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: #5d6f63;
+}
+
+.admin-content {
+  padding: 1.5rem;
+  flex: 1;
+}
+
+.admin-footer {
+  padding: 0.9rem 1.5rem;
+  text-align: center;
+  color: #8aa192;
+  font-size: 0.82rem;
+}
+
+/* ── Cards, tables, badges ── */
+.admin-card {
+  background: #fff;
+  border: 1px solid #e5ebe7;
+  border-radius: 13px;
+  box-shadow: 0 2px 10px rgba(24, 46, 32, 0.05);
+}
+
+.admin-card .card-header {
+  background: #fff;
+  border-bottom: 1px solid #e9efeb;
+  padding: 0.95rem 1.25rem;
+}
+
+.admin-stat {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.admin-stat .icon {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+}
+
+.admin-table th {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #67796e;
+  border-bottom-width: 1px;
+  white-space: nowrap;
+}
+
+.admin-table td {
+  vertical-align: middle;
+  font-size: 0.9rem;
+  color: #2c3e33;
+}
+
+.badge-active {
+  background: #2f9e57;
+  color: #fff;
+}
+
+.badge-suspended {
+  background: #6c757d;
+  color: #fff;
+}
+
+/* ── Responsive: off-canvas sidebar under 992px ── */
+@media (max-width: 991.98px) {
+  .admin-sidebar {
+    transform: translateX(-100%);
+    box-shadow: 0 0 44px rgba(10, 24, 15, 0.35);
+  }
+
+  body.admin-nav-open .admin-sidebar {
+    transform: translateX(0);
+  }
+
+  body.admin-nav-open::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 30, 60, 0.4);
+    z-index: 1035;
+  }
+
+  .admin-main {
+    margin-left: 0;
+  }
+
+  .admin-topbar .admin-burger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .admin-content {
+    padding: 1rem;
+  }
+}
