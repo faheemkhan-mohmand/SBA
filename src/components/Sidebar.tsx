@@ -27,39 +27,53 @@ export default function Sidebar({ schoolName }: SidebarProps) {
   const pathname = usePathname();
 
   return (
-    <aside className="app-sidebar">
-      <div className="app-sidebar__user">
-        <div className="dropdown user-pro-body text-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/assets/img/spa-logo.png" className="avatar-xl rounded-circle mb-1" alt="SBA Portal logo" />
-          <h6 className="text-dark text-capitalize">{schoolName}</h6>
+    <>
+      {/* Exact live-portal sidebar structure: aside + click-to-close overlay */}
+      <aside className="app-sidebar">
+        <div className="app-sidebar__user">
+          <div className="dropdown user-pro-body text-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/img/spa-logo.png" className="avatar-xl rounded-circle mb-1" alt="SBA Portal logo" />
+            <h6 className="text-dark text-capitalize">{schoolName}</h6>
+          </div>
         </div>
-      </div>
 
-      <ul className="side-menu">
-        {MENU.map((item) => {
-          const active =
-            pathname === item.href ||
-            (item.href !== "/school/students/create" &&
-              pathname.startsWith(item.href) &&
-              item.href !== "/school/results");
-          return (
-            <li key={item.href} className={active ? "active" : ""}>
-              <Link
-                className={`side-menu__item${active ? " active" : ""}`}
-                href={item.href}
-                onClick={() => {
-                  // Close the mobile drawer on navigation (desktop sidebar stays)
-                  document.body.classList.remove("sidebar-open");
-                }}
-              >
-                <i className={`side-menu__icon ${item.icon}`} />
-                <span className="side-menu__label">{item.label}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </aside>
+        <ul className="side-menu">
+          {MENU.map((item) => {
+            const active =
+              pathname === item.href ||
+              (item.href !== "/school/students/create" &&
+                pathname.startsWith(item.href) &&
+                item.href !== "/school/results");
+            return (
+              <li key={item.href} className={active ? "active" : ""}>
+                <Link
+                  className={`side-menu__item${active ? " active" : ""}`}
+                  href={item.href}
+                  onClick={() => {
+                    // Close the mobile drawer on navigation (live mechanism)
+                    document.body.classList.remove("sidenav-toggled");
+                    const overlay = document.querySelector<HTMLElement>(".app-sidebar__overlay");
+                    if (overlay) overlay.style.display = "none";
+                  }}
+                >
+                  <i className={`side-menu__icon ${item.icon}`} />
+                  <span className="side-menu__label">{item.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </aside>
+      {/* Backdrop shown when the mobile drawer is open (see scripts.js) */}
+      <div
+        className="app-sidebar__overlay"
+        style={{ display: "none" }}
+        onClick={(e) => {
+          document.body.classList.remove("sidenav-toggled");
+          (e.currentTarget as HTMLElement).style.display = "none";
+        }}
+      />
+    </>
   );
 }

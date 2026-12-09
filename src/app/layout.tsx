@@ -66,7 +66,7 @@ export default function RootLayout({
       <head>
         <link rel="icon" href="/assets/img/spa-logo.png" type="image/png" />
       </head>
-      <body>
+      <body className="app">
         {children}
         {/* EducationalOrganization structured data for search engines */}
         <script

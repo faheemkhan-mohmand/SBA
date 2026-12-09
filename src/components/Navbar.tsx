@@ -47,15 +47,17 @@ export default function Navbar({ schoolName }: NavbarProps) {
           className="nav-link nav-link toggle app-sidebar__toggle"
           id="sidebarToggle"
           aria-label="Toggle sidebar"
+          aria-expanded={typeof document !== "undefined" && document.body.classList.contains("sidenav-toggled")}
           onClick={(e) => {
             e.preventDefault();
-            // Mobile: off-canvas drawer (sidebar-open). Desktop: collapse (sidebar-collapsed).
-            if (window.innerWidth < 992) {
-              document.body.classList.toggle("sidebar-open");
-              document.body.classList.remove("sidebar-collapsed");
-            } else {
-              document.body.classList.toggle("sidebar-collapsed");
-              document.body.classList.remove("sidebar-open");
+            // Exact live-portal mechanism: toggle .sidenav-toggled on body.app
+            // and show/hide the .app-sidebar__overlay backdrop (mobile drawer).
+            document.body.classList.toggle("sidenav-toggled");
+            const overlay = document.querySelector<HTMLElement>(".app-sidebar__overlay");
+            if (overlay) {
+              overlay.style.display = document.body.classList.contains("sidenav-toggled")
+                ? "block"
+                : "none";
             }
           }}
         />

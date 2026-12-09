@@ -1,80 +1,75 @@
 /*
- * SBA Portal — Community Project
  * Urdu (Nastaliq) typography for the SBA portal.
- * Class set mirrors the original portal's urdu.css: urdu-text, urdu-inline,
- * urdu-section, urdu-label, urdu-marks, urdu-paper.
  *
- * Local Nastaliq fonts ship as WOFF2 (lossless — identical glyphs and
- * Nastaliq contextual shaping, ~50% smaller than the original TTFs);
- * the browser falls back to the Noto Nastaliq Urdu webfont / system
- * Naskh Arabic if a font fails to load.
+ * The font is only fetched by the browser when an element actually uses one
+ * of the .urdu-* classes, so English-only pages never pay for the download.
  */
 
 @font-face {
-  font-family: "Jameel Noori Nastaleeq";
-  src: url("/fonts/JameelNooriNastaleeq.woff2") format("woff2");
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
+    font-family: 'Jameel Noori Nastaleeq';
+    src: url('/fonts/JameelNooriNastaleeq.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
 }
 
 @font-face {
-  font-family: "Nafees Nastaleeq";
-  src: url("/fonts/NafeesNastaleeq.woff2") format("woff2");
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
+    font-family: 'Nafees Nastaleeq';
+    src: url('/fonts/NafeesNastaleeq.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
 }
 
 /* Block level Urdu content: question text, stimulus, section headings. */
 .urdu-text {
-  direction: rtl;
-  text-align: right;
-  unicode-bidi: embed;
-  font-family: "Jameel Noori Nastaleeq", "Nafees Nastaleeq", "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
-  font-size: 1.1em;
-  line-height: 2.3;
-  word-wrap: break-word;
+    direction: rtl;
+    text-align: right;
+    unicode-bidi: embed;
+    font-family: 'Jameel Noori Nastaleeq', 'Nafees Nastaleeq', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif;
+    font-size: 1.1em;
+    line-height: 2.3;
+    word-wrap: break-word;
 }
 
 /* Inline Urdu content: option values embedded inside a left-to-right line. */
 .urdu-inline {
-  direction: rtl;
-  unicode-bidi: embed;
-  font-family: "Jameel Noori Nastaleeq", "Nafees Nastaleeq", "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
-  font-size: 1.1em;
-  line-height: 2.3;
-  word-wrap: break-word;
+    direction: rtl;
+    unicode-bidi: embed;
+    font-family: 'Jameel Noori Nastaleeq', 'Nafees Nastaleeq', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif;
+    font-size: 1.1em;
+    line-height: 2.3;
+    word-wrap: break-word;
 }
 
 /* Section headings on Urdu papers. */
 .urdu-section {
-  direction: rtl;
-  text-align: right;
-  unicode-bidi: embed;
-  font-family: "Jameel Noori Nastaleeq", "Nafees Nastaleeq", "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
-  font-size: 1.15em;
-  line-height: 2.2;
+    direction: rtl;
+    text-align: right;
+    unicode-bidi: embed;
+    font-family: 'Jameel Noori Nastaleeq', 'Nafees Nastaleeq', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif;
+    font-size: 1.15em;
+    line-height: 2.2;
 }
 
 /* Option labels (ا / ب / ج / د) and question numbers. */
 .urdu-label {
-  direction: rtl;
-  unicode-bidi: embed;
-  font-family: "Jameel Noori Nastaleeq", "Nafees Nastaleeq", "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
-  font-size: 1.1em;
-  line-height: 2;
+    direction: rtl;
+    unicode-bidi: embed;
+    font-family: 'Jameel Noori Nastaleeq', 'Nafees Nastaleeq', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif;
+    font-size: 1.1em;
+    line-height: 2;
 }
 
 /* Marks next to a question. */
 .urdu-marks {
-  direction: rtl;
-  unicode-bidi: embed;
-  font-family: "Jameel Noori Nastaleeq", "Nafees Nastaleeq", "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
+    direction: rtl;
+    unicode-bidi: embed;
+    font-family: 'Jameel Noori Nastaleeq', 'Nafees Nastaleeq', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif;
 }
 
 /* The whole paper body when the paper is an Urdu paper. */
 .urdu-paper {
-  direction: rtl;
-  text-align: right;
+    direction: rtl;
+    text-align: right;
 }
