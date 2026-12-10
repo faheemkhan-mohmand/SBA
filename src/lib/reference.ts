@@ -1,10 +1,14 @@
 /**
  * SBA Portal — Community Project
- * Reference data: grades (Grade-1…8), standard SBA subjects and default
- * paper-generation windows. This is taxonomy/config data — NOT user data.
- * It is created at first-run /setup (and by the optional demo seed) so the
- * platform starts empty of schools, students and item-bank content while
- * still being fully usable.
+ * Reference data: grades (Grade-1…8), the standard SBA subject taxonomy and
+ * default paper-generation windows. This is taxonomy/config data — NOT user
+ * data. It is created at first-run /setup (and by the optional demo seed) so
+ * the platform starts empty of schools and students while still being fully
+ * usable.
+ *
+ * Subject taxonomy + grade bands mirror the live SBA portal (a Middle school
+ * sees: Computer Education, English, General Knowledge, Mathematics, Science,
+ * Urdu for its grades).
  */
 import { prisma } from "@/lib/db";
 
@@ -13,15 +17,37 @@ export const GRADE_NAMES = [
   "Grade-5", "Grade-6", "Grade-7", "Grade-8",
 ];
 
-/** name, hasUrdu, grade orders */
+/**
+ * Standard SBA subjects and the grades they run for (order values).
+ * hasUrdu marks subjects whose papers print in Urdu (Nastaliq).
+ */
 export const STANDARD_SUBJECTS: { name: string; hasUrdu: boolean; grades: number[] }[] = [
   { name: "English", hasUrdu: false, grades: [1, 2, 3, 4, 5, 6, 7, 8] },
   { name: "Urdu", hasUrdu: true, grades: [1, 2, 3, 4, 5, 6, 7, 8] },
   { name: "Mathematics", hasUrdu: false, grades: [1, 2, 3, 4, 5, 6, 7, 8] },
-  { name: "Islamiat", hasUrdu: true, grades: [1, 2, 3, 4, 5, 6, 7, 8] },
-  { name: "G-Science", hasUrdu: false, grades: [4, 5, 6, 7, 8] },
-  { name: "Social Studies", hasUrdu: false, grades: [4, 5, 6, 7, 8] },
+  { name: "General Knowledge", hasUrdu: true, grades: [1, 2, 3, 4, 5, 6, 7, 8] },
+  { name: "Islamiat", hasUrdu: true, grades: [1, 2, 3, 4, 5] },
+  { name: "Science", hasUrdu: false, grades: [4, 5, 6, 7, 8] },
+  { name: "Computer Education", hasUrdu: false, grades: [6, 7, 8] },
 ];
+
+/**
+ * Grade order ranges per school level — same scoping the live portal applies
+ * (a "Middle" school like GMS … only ever sees Grade-6…8 on its pages).
+ */
+export const LEVEL_GRADE_RANGES: Record<string, [number, number]> = {
+  Primary: [1, 5],
+  Middle: [6, 8],
+  High: [6, 8],
+};
+
+/** Grade orders a school of the given level may use. */
+export function gradeOrdersForLevel(level: string): number[] {
+  const [from, to] = LEVEL_GRADE_RANGES[level] ?? [1, 8];
+  const out: number[] = [];
+  for (let i = from; i <= to; i++) out.push(i);
+  return out;
+}
 
 /**
  * Idempotently create grades, subjects and default paper controls.

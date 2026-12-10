@@ -506,9 +506,87 @@ label {
   line-height: 2.4;
 }
 
-/* Print-friendly generated papers */
-@media print {
-  .no-print {
-    display: none !important;
+/* ==== Mobile fixes ==== */
+
+/* Sidebar drawer: hide fully off-screen on phones (no 10px sliver, no
+   stray shadow) — the live portal leaves a visible sliver; we fix it. */
+@media (max-width: 767px) {
+  .app .app-sidebar {
+    left: -260px !important;
+    box-shadow: none !important;
+  }
+  .app.sidenav-toggled .app-sidebar {
+    left: 0 !important;
+    box-shadow: 0 2px 17px 2px rgba(0, 0, 0, 0.2) !important;
   }
 }
+
+/* Wide tables: keep the hint under the card visible only on small screens */
+.table-scroll-hint {
+  display: none;
+  color: #6c757d;
+  font-size: 0.78rem;
+  padding-top: 0.4rem;
+}
+@media (max-width: 767px) {
+  .table-scroll-hint {
+    display: block;
+  }
+}
+
+/* Buttons keep their label on one line on phones */
+.btn {
+  white-space: nowrap;
+}
+
+/* Change-password / account forms: comfortable fields + full-width button */
+@media (max-width: 575.98px) {
+  .dashboard-card .input-group .form-control {
+    font-size: 14px;
+  }
+  .dashboard-card .input-group .btn {
+    min-width: 44px;
+  }
+  .dashboard-card form .btn[type="submit"] {
+    width: 100% !important;
+  }
+}
+
+/* Login card breathing room on very small screens */
+@media (max-width: 400px) {
+  .login-page .login-card .card-body {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+}
+
+/* ==== Print: clean A4 papers and answer keys ==== */
+@media print {
+  .no-print,
+  .app-sidebar,
+  .main-navbar,
+  .main-footer,
+  .app-sidebar__overlay,
+  .back-to-top,
+  .page-header,
+  #back-to-top {
+    display: none !important;
+  }
+  .app-content {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: auto !important;
+  }
+  body.app {
+    background: #fff !important;
+  }
+  .paper-sheet {
+    box-shadow: none !important;
+    border: none !important;
+  }
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+}
+

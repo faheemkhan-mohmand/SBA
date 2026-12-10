@@ -1,18 +1,16 @@
 {
   "name": "sba-portal-community",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "SBA Portal (School Based Assessment) — Community Project. Multi-school SaaS: super-admin console, schools, students, item bank, paper generator, results. Next.js + Prisma (PostgreSQL / Supabase).",
+  "description": "SBA Portal (School Based Assessment) — Community Project. Exact-clone edition: KPESED-style school portal with EMIS login, paper generator with Urdu (Nastaliq) support, item bank, students, promotions and results. Dual auth (schools: EMIS + password, admin: email + password). Next.js + Prisma (PostgreSQL / Supabase or SQLite).",
   "keywords": [
-    "SBA",
+    "SBA Portal",
     "School Based Assessment",
     "school portal",
     "paper generator",
     "item bank",
     "EMIS",
-    "multi-school",
-    "SaaS",
-    "Supabase",
+    "KPESED",
     "community project",
     "Next.js",
     "Prisma"

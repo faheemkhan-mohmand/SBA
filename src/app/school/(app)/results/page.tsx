@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import ResultsEntry from "@/components/ResultsEntry";
+import { gradeOrdersForLevel } from "@/lib/reference";
 
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
@@ -16,10 +17,16 @@ export default async function ResultsPage() {
   const session = await getSession();
   if (!session) redirect("/school/login");
 
-  const [grades, subjects] = await Promise.all([
+  const [school, allGrades, subjects] = await Promise.all([
+    prisma.school.findUnique({ where: { id: session.schoolId } }),
     prisma.grade.findMany({ orderBy: { order: "asc" } }),
     prisma.subject.findMany({ orderBy: { id: "asc" } }),
   ]);
+  if (!school) redirect("/school/login");
+
+  // Live-portal behaviour: a school only sees the grades of its level
+  const schoolOrders = new Set(gradeOrdersForLevel(school.level));
+  const grades = allGrades.filter((g) => schoolOrders.has(g.order));
 
   return (
     <ResultsEntry

@@ -20,7 +20,7 @@ export function prevYear(year: string): string {
   return `${a - 1}-${String(b - 1).padStart(2, "0")}`;
 }
 
-/** Selectable options: previous, current and next academic year. */
+/** Selectable options: previous and current academic year (live-portal list). */
 export function yearOptions(current: string): string[] {
-  return [prevYear(current), current, nextYear(current)];
+  return [prevYear(current), current];
 }

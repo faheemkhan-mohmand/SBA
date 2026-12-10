@@ -24,6 +24,7 @@ interface Subject {
   id: number;
   name: string;
   hasUrdu: boolean;
+  gradeIds: number[];
 }
 
 interface Item {
@@ -85,6 +86,11 @@ export default function PaperGenerator({
   const [error, setError] = useState("");
   const [paper, setPaper] = useState<GenerateResponse | null>(null);
 
+  // Paper types currently enabled by admin windows (exact portal behavior)
+  const enabledTypes = ["formative", "semester"].filter((t) =>
+    controls.some((c) => c.paper_type === t)
+  ) as ("formative" | "semester")[];
+
   // Allowed grades for the selected paper type (client-side filter,
   // exactly like the original portal's paperControls logic)
   const allowedGrades = useMemo(() => {
@@ -99,10 +105,15 @@ export default function PaperGenerator({
       ? forType.filter((c) => c.grade_ids.map(String).includes(gradeId))
       : forType;
     const ids = new Set(gradeSel.flatMap((c) => c.subject_ids.map(String)));
-    return subjects.filter((s) => ids.has(String(s.id)));
+    // Only subjects that run for the selected grade (live-portal behaviour)
+    return subjects.filter(
+      (s) =>
+        ids.has(String(s.id)) &&
+        (!gradeId || s.gradeIds.map(String).includes(gradeId))
+    );
   }, [paperType, gradeId, controls, subjects]);
 
-  const enabled = allowedGrades.length > 0;
+  const generationEnabled = enabledTypes.length > 0;
 
   // Which semesters are open (server-managed windows). A window with
   // semester 1 or 2 only opens that semester; null opens both.
@@ -223,19 +234,22 @@ export default function PaperGenerator({
                       setSubjectId("");
                     }}
                   >
-                    <option value="">Select Paper Type</option>
-                    {["formative", "semester"].map((t) => {
-                      const on = controls.some((c) => c.paper_type === t);
-                      return on ? (
-                        <option key={t} value={t}>
-                          {t === "formative" ? "Formative Assessment" : "Semester Exam"}
-                        </option>
-                      ) : null;
-                    })}
+                    {enabledTypes.length === 0 ? (
+                      <option value="">No enabled paper types</option>
+                    ) : (
+                      <>
+                        <option value="">Select Paper Type</option>
+                        {enabledTypes.map((t) => (
+                          <option key={t} value={t}>
+                            {t === "formative" ? "Formative" : "Semester"}
+                          </option>
+                        ))}
+                      </>
+                    )}
                   </select>
                 </div>
 
-                <div className="col-md-3 mb-3" id="monthGroup" style={{ display: paperType === "formative" ? "" : "none" }}>
+                <div className="col-md-3 mb-3" id="monthGroup" style={{ display: paperType === "semester" ? "none" : "" }}>
                   <label>Month</label>
                   <select className="form-control" value={month} onChange={(e) => setMonth(e.target.value)}>
                     <option value="">Select Month</option>
@@ -296,8 +310,12 @@ export default function PaperGenerator({
 
               {error ? <div className="alert alert-danger py-2">{error}</div> : null}
 
-              <button type="submit" className="btn btn-primary" disabled={!enabled || busy}>
-                {enabled ? "Generate Paper" : "Disable Generation"}
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={!generationEnabled || busy || !paperType || !gradeId || !subjectId}
+              >
+                {generationEnabled ? "Generate Paper" : "Disable Generation"}
               </button>
             </form>
           </div>
@@ -327,7 +345,7 @@ export default function PaperGenerator({
                       <strong>Subject:</strong> {paper.subject}
                       <br />
                       <strong>Type:</strong>{" "}
-                      {paper.paper_type === "formative" ? "Formative Assessment" : "Semester Exam"}
+                      {paper.paper_type === "formative" ? "Formative" : "Semester"}
                       <br />
                       <strong>Term:</strong>{" "}
                       {paper.paper_type === "formative" ? paper.month : paper.semester}

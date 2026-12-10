@@ -6,6 +6,9 @@
  */
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import path from "node:path";
 
 export interface SessionPayload {
   schoolId: number;
@@ -24,14 +27,59 @@ const COOKIE_NAME = "sba_session";
 const ADMIN_COOKIE_NAME = "sba_admin";
 const SESSION_HOURS = 8;
 
+let cachedSecret: Uint8Array | null = null;
+
+/**
+ * Resolve the JWT signing key.
+ *
+ * Priority:
+ *  1. AUTH_SECRET from the environment (recommended in production).
+ *  2. An auto-generated secret persisted to `<project>/.auth-secret`
+ *     (git-ignored). This keeps the app fully working out of the box —
+ *     first run generates it, restarts reuse it, so sessions survive.
+ */
 function getSecretKey(): Uint8Array {
-  const secret = process.env.AUTH_SECRET;
-  if (!secret || secret.length < 16) {
-    throw new Error(
-      "AUTH_SECRET is missing or too short. Copy .env.example to .env and set a strong secret."
-    );
+  if (cachedSecret) return cachedSecret;
+
+  const envSecret = process.env.AUTH_SECRET;
+  if (envSecret && envSecret.length >= 16) {
+    cachedSecret = new TextEncoder().encode(envSecret);
+    return cachedSecret;
   }
-  return new TextEncoder().encode(secret);
+
+  const file = path.join(process.cwd(), ".auth-secret");
+  try {
+    if (existsSync(file)) {
+      const stored = readFileSync(file, "utf8").trim();
+      if (stored.length >= 16) {
+        cachedSecret = new TextEncoder().encode(stored);
+        return cachedSecret;
+      }
+    }
+    const generated = randomBytes(36).toString("base64url");
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, generated + "\n", { mode: 0o600 });
+    if (process.env.NODE_ENV === "production") {
+      console.warn(
+        "[SBA] AUTH_SECRET not set — generated a local secret in .auth-secret. " +
+          "Set AUTH_SECRET in .env (or your host's environment) for shared deployments."
+      );
+    }
+    cachedSecret = new TextEncoder().encode(generated);
+    return cachedSecret;
+  } catch {
+    // Filesystem not writable (e.g. read-only deploy): fall back to a
+    // per-process random secret so the app still boots.
+    const generated = randomBytes(36).toString("base64url");
+    if (process.env.NODE_ENV === "production") {
+      console.warn(
+        "[SBA] AUTH_SECRET not set and .auth-secret could not be written — " +
+          "sessions will not survive restarts. Set AUTH_SECRET in .env."
+      );
+    }
+    cachedSecret = new TextEncoder().encode(generated);
+    return cachedSecret;
+  }
 }
 
 async function sign(payload: Record<string, unknown>): Promise<string> {

@@ -8,14 +8,15 @@
 import LoginForm from "@/components/LoginForm";
 import { prisma } from "@/lib/db";
 
-/** Join a list the way the portal banner does: "6,7 and 8". */
+/** Join a list the way the portal banner does: "6, 7 and 8". */
 function bannerJoin(items: string[]): string {
   if (items.length === 0) return "";
   if (items.length === 1) return items[0];
-  return `${items.slice(0, -1).join(",")} and ${items[items.length - 1]}`;
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
-/** One announcement line per active generation window (exact live format). */
+/** One announcement line per active generation window (exact live format:
+ *  "… for Semester-2, Grade 6, 7 and 8 for G-Science Subject for Winter Zone (Only) (2025-26)"). */
 function bannerLines(
   controls: {
     paperType: string;
@@ -31,7 +32,7 @@ function bannerLines(
   return controls.map((c) => {
     const typeLabel =
       c.paperType === "formative"
-        ? "Formative (monthly)"
+        ? "Formative"
         : c.semester === 1
           ? "Semester-1"
           : c.semester === 2
@@ -46,7 +47,7 @@ function bannerLines(
       .map((id) => subjectNameById.get(id))
       .filter((n): n is string => Boolean(n));
     const subjectLabel = `${bannerJoin(subjects)} Subject${subjects.length > 1 ? "s" : ""}`;
-    return `Paper generation is enabled for ${typeLabel}, Grade ${bannerJoin(grades)} for ${subjectLabel}${
+    return `Paper Generation Enabled for ${typeLabel}, Grade ${bannerJoin(grades)} for ${subjectLabel}${
       c.zone ? ` for ${c.zone} (Only)` : ""
     } (${c.academicYear})`;
   });
@@ -70,7 +71,7 @@ export default async function SchoolLoginScreen({
   if (controls.length > 0) {
     alert = {
       type: "info",
-      title: "Paper Generation Enabled",
+      title: "Paper Enabled",
       lines: bannerLines(
         controls,
         new Map(grades.map((g) => [g.id, g.order])),

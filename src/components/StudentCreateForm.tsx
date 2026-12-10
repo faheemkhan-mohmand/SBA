@@ -135,7 +135,7 @@ export default function StudentCreateForm({
                   <label>
                     Grade / Class <span className="text-danger">*</span>
                   </label>
-                  <select name="grade_id" className="form-control" required defaultValue={grades[0]?.id ?? ""}>
+                  <select name="grade_id" className="form-control" required defaultValue="">
                     <option value="">Select Grade</option>
                     {grades.map((g) => (
                       <option key={g.id} value={g.id}>
@@ -174,7 +174,7 @@ export default function StudentCreateForm({
               <div className="mt-3 p-3 bg-light rounded">
                 <small className="text-muted">
                   <strong>Note:</strong> Student ID will be automatically generated. Example:{" "}
-                  {emisCode}-C5-1
+                  {emisCode}-C&#123;Grade&#125;-&#123;RollNo&#125; &rarr; {emisCode}-C5-1
                 </small>
               </div>
 

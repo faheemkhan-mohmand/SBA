@@ -70,7 +70,7 @@ export default function AdminShell({
         </ul>
 
         <div className="admin-foot">
-          <i className="fas fa-code-branch mr-1" /> Community Project — v2.1
+          <i className="fas fa-code-branch mr-1" /> Community Project — v3.0
         </div>
       </aside>
 

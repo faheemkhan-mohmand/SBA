@@ -6,3 +6,6 @@ dev.db-journal
 !.env.example
 *.tsbuildinfo
 next-env.d.ts
+
+# auto-generated local JWT secret
+.auth-secret

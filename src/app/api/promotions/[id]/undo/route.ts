@@ -1,10 +1,22 @@
 /**
  * SBA Portal — Community Project
- * POST /api/promotions/[id]/undo — revert a promotion batch.
+ * POST /api/promotions/[id]/undo — revert a batch exactly like the live
+ * portal ("Results will not change"): the copies created in the target year
+ * are removed (with any results recorded against them) and the source
+ * records return to Active.
  */
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
+
+/** Parse a batch's student list — plain ids (legacy) or "src:dst" pairs. */
+function parsePairs(raw: string): { src: number; dst: number | null }[] {
+  return (JSON.parse(raw) as (number | string)[]).map((v) => {
+    if (typeof v === "number") return { src: v, dst: null };
+    const [s, d] = String(v).split(":");
+    return { src: Number(s), dst: d ? Number(d) : null };
+  });
+}
 
 export async function POST(
   _request: NextRequest,
@@ -28,23 +40,24 @@ export async function POST(
     return NextResponse.json({ success: false, message: "Batch not found." }, { status: 404 });
   }
 
-  const ids = JSON.parse(batch.studentIds) as number[];
-  const students = await prisma.student.findMany({
-    where: { id: { in: ids }, schoolId: session.schoolId },
+  const pairs = parsePairs(batch.studentIds);
+
+  await prisma.$transaction(async (tx) => {
+    for (const { src, dst } of pairs) {
+      // Remove the copy created in the target year (results recorded against
+      // the copy go with it — source-year results never change).
+      if (dst) {
+        await tx.result.deleteMany({ where: { studentId: dst, schoolId: session.schoolId } });
+        await tx.student.deleteMany({ where: { id: dst, schoolId: session.schoolId } });
+      }
+      // Source record returns to Active in its original grade/year
+      await tx.student.updateMany({
+        where: { id: src, schoolId: session.schoolId },
+        data: { gradeId: batch.fromGradeId, academicYear: batch.fromYear, status: "active" },
+      });
+    }
+    await tx.promotionBatch.delete({ where: { id: batch.id } });
   });
 
-  for (const s of students) {
-    await prisma.student.update({
-      where: { id: s.id },
-      data: {
-        gradeId: batch.fromGradeId,
-        academicYear: batch.fromYear,
-        status: "active",
-      },
-    });
-  }
-
-  await prisma.promotionBatch.delete({ where: { id: batch.id } });
-
-  return NextResponse.json({ success: true, reverted: students.length });
+  return NextResponse.json({ success: true, reverted: pairs.length });
 }

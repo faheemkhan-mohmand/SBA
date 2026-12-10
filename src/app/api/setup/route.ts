@@ -10,6 +10,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { ensureReferenceData } from "@/lib/reference";
+import { seedStarterBank } from "@/lib/seedBank";
 import { createAdminSession } from "@/lib/auth";
 
 const schema = z.object({
@@ -59,6 +60,10 @@ export async function POST(request: NextRequest) {
   // Reference data (grades, subjects, paper windows) for the chosen year
   await ensureReferenceData(school.currentAcademicYear);
 
+  // Starter item bank (editable/deletable from the admin console) so paper
+  // generation is fully usable immediately after setup.
+  const bankCount = await seedStarterBank();
+
   const existingSchool = await prisma.school.findUnique({ where: { emisCode: school.emisCode } });
   if (existingSchool) {
     return NextResponse.json(
@@ -72,28 +77,32 @@ export async function POST(request: NextRequest) {
     bcrypt.hash(school.password, 12),
   ]);
 
-  const createdSchool = await prisma.school.create({
-    data: {
-      emisCode: school.emisCode,
-      passwordHash: schoolHash,
-      name: school.name,
-      level: school.level,
-      zone: school.zone,
-      district: school.district,
-      tehsil: school.tehsil,
-      headTeacher: school.headTeacher,
-      phone: school.phone || null,
-      email: school.email || null,
-      currentAcademicYear: school.currentAcademicYear,
-    },
-  });
-
-  const createdAdmin = await prisma.admin.create({
-    data: {
-      email: admin.email,
-      passwordHash: adminHash,
-      name: admin.name,
-    },
+  // Atomic: both accounts are created together or not at all, so a failure
+  // can never leave a half-configured platform that blocks re-running setup.
+  const { createdSchool, createdAdmin } = await prisma.$transaction(async (tx) => {
+    const createdSchool = await tx.school.create({
+      data: {
+        emisCode: school.emisCode,
+        passwordHash: schoolHash,
+        name: school.name,
+        level: school.level,
+        zone: school.zone,
+        district: school.district,
+        tehsil: school.tehsil,
+        headTeacher: school.headTeacher,
+        phone: school.phone || null,
+        email: school.email || null,
+        currentAcademicYear: school.currentAcademicYear,
+      },
+    });
+    const createdAdmin = await tx.admin.create({
+      data: {
+        email: admin.email,
+        passwordHash: adminHash,
+        name: admin.name,
+      },
+    });
+    return { createdSchool, createdAdmin };
   });
 
   await createAdminSession({
@@ -104,7 +113,9 @@ export async function POST(request: NextRequest) {
 
   return NextResponse.json({
     success: true,
-    message: `Setup complete. School ${createdSchool.name} (EMIS ${createdSchool.emisCode}) registered.`,
+    message:
+      `Setup complete. School ${createdSchool.name} (EMIS ${createdSchool.emisCode}) registered.` +
+      (bankCount > 0 ? ` ${bankCount} starter item-bank questions installed (editable in the admin console).` : ""),
     redirect: "/admin",
   });
 }

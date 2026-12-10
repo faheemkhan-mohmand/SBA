@@ -10,6 +10,7 @@ import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import StudentActions from "@/components/StudentActions";
 import { yearOptions } from "@/lib/years";
+import { gradeOrdersForLevel } from "@/lib/reference";
 import Toast from "@/components/Toast";
 import type { Prisma } from "@prisma/client";
 
@@ -66,7 +67,7 @@ export default async function StudentsPage({
       : {}),
   };
 
-  const [students, grades, sections] = await Promise.all([
+  const [students, allGrades, sections] = await Promise.all([
     prisma.student.findMany({
       where,
       include: { grade: true },
@@ -83,6 +84,10 @@ export default async function StudentsPage({
     .map((s) => s.section)
     .filter((s): s is string => Boolean(s))
     .sort();
+
+  // Live-portal behaviour: a school only sees the grades of its level
+  const schoolOrders = new Set(gradeOrdersForLevel(school.level));
+  const grades = allGrades.filter((g) => schoolOrders.has(g.order));
 
   return (
     <>
@@ -184,7 +189,7 @@ export default async function StudentsPage({
         {/* Students table (exact replica columns) */}
         <div className="card shadow-sm">
           <div className="card-body table-responsive">
-            <table className="table table-hover mb-0">
+            <table className="table table-bordered table-hover text-center border mb-0">
               <thead>
                 <tr>
                   <th>#</th>
@@ -238,6 +243,9 @@ export default async function StudentsPage({
                 )}
               </tbody>
             </table>
+            <small className="table-scroll-hint">
+              <i className="fa fa-arrows-h" /> Swipe horizontally to view all columns.
+            </small>
           </div>
         </div>
       </section>

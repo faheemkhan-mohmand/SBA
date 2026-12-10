@@ -3,6 +3,7 @@
  * /school/students/create — Add New Student page (exact replica).
  */
 import { redirect } from "next/navigation";
+import { gradeOrdersForLevel } from "@/lib/reference";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import StudentCreateForm from "@/components/StudentCreateForm";
@@ -14,7 +15,10 @@ export default async function StudentsCreatePage() {
 
   const school = await prisma.school.findUnique({ where: { id: session.schoolId } });
   if (!school) redirect("/school/login");
-  const grades = await prisma.grade.findMany({ orderBy: { order: "asc" } });
+  const schoolOrders = new Set(gradeOrdersForLevel(school.level));
+  const grades = (
+    await prisma.grade.findMany({ orderBy: { order: "asc" } })
+  ).filter((g) => schoolOrders.has(g.order));
   const years = yearOptions(school.currentAcademicYear);
 
   return (

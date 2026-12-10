@@ -5,6 +5,7 @@
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
+import { gradeOrdersForLevel } from "@/lib/reference";
 import StudentEditForm from "@/components/StudentEditForm";
 
 export default async function StudentEditPage({
@@ -19,13 +20,16 @@ export default async function StudentEditPage({
   const studentId = Number(id);
   if (!Number.isInteger(studentId)) notFound();
 
-  const [student, grades] = await Promise.all([
+  const [student, school, allGrades] = await Promise.all([
     prisma.student.findFirst({
       where: { id: studentId, schoolId: session.schoolId },
     }),
+    prisma.school.findUnique({ where: { id: session.schoolId } }),
     prisma.grade.findMany({ orderBy: { order: "asc" } }),
   ]);
   if (!student) notFound();
+  const schoolOrders = new Set(gradeOrdersForLevel(school?.level ?? "Middle"));
+  const grades = allGrades.filter((g) => schoolOrders.has(g.order));
 
   return (
     <section className="section">

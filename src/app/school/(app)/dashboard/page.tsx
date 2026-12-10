@@ -58,7 +58,7 @@ export default async function DashboardPage({
 
         {/* Quick Stats Row */}
         <div className="row mb-4">
-          <div className="col-lg-4 col-md-6 mb-2">
+          <div className="col-lg-3 col-md-6 mb-2">
             <div className="stat-card d-flex align-items-center p-3 h-100">
               <div className="icon-wrapper bg-primary-light rounded-circle d-flex align-items-center justify-content-center mr-3">
                 <i className="fas fa-users text-primary" />
@@ -70,7 +70,7 @@ export default async function DashboardPage({
             </div>
           </div>
 
-          <div className="col-lg-4 col-md-6 mb-2">
+          <div className="col-lg-3 col-md-6 mb-2">
             <div className="stat-card d-flex align-items-center p-3 h-100">
               <div className="icon-wrapper bg-warning-light rounded-circle d-flex align-items-center justify-content-center mr-3">
                 <i className="fas fa-user text-warning" />
@@ -82,7 +82,7 @@ export default async function DashboardPage({
             </div>
           </div>
 
-          <div className="col-lg-4 col-md-6">
+          <div className="col-lg-3 col-md-6 mb-2">
             <div className="stat-card d-flex align-items-center p-3 h-100">
               <div className="icon-wrapper bg-danger-light rounded-circle d-flex align-items-center justify-content-center mr-3">
                 <i className="fas fa-map-marker-alt text-danger" />
@@ -90,6 +90,17 @@ export default async function DashboardPage({
               <div>
                 <h3 className="fw-bold mb-0">{school.district}</h3>
                 <p className="text-muted small mb-0">District</p>
+              </div>
+            </div>
+          </div>
+          <div className="col-lg-3 col-md-6">
+            <div className="stat-card d-flex align-items-center p-3 h-100">
+              <div className="icon-wrapper bg-info-light rounded-circle d-flex align-items-center justify-content-center mr-3">
+                <i className="fas fa-school text-info" />
+              </div>
+              <div>
+                <h3 className="fw-bold mb-0">{school.isActive ? "Active" : "Inactive"}</h3>
+                <p className="text-muted small mb-0">School Information</p>
               </div>
             </div>
           </div>

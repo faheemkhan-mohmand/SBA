@@ -10,6 +10,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { yearOptions } from "@/lib/years";
+import { gradeOrdersForLevel } from "@/lib/reference";
 
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
@@ -44,7 +45,10 @@ export default async function ViewResultsPage({
   const school = await prisma.school.findUnique({ where: { id: session.schoolId } });
   if (!school) redirect("/school/login");
   const yearList = yearOptions(school.currentAcademicYear);
-  const grades = await prisma.grade.findMany({ orderBy: { order: "asc" } });
+  const schoolOrders = new Set(gradeOrdersForLevel(school.level));
+  const grades = (await prisma.grade.findMany({ orderBy: { order: "asc" } })).filter(
+    (g) => schoolOrders.has(g.order)
+  );
 
   let rows: {
     id: number;
