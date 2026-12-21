@@ -9,7 +9,7 @@ import SchoolLoginScreen from "@/components/SchoolLoginScreen";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
-  title: { absolute: "SBA Portal: School Login" },
+  title: { absolute: "SBA Portal: School & Admin Login" },
   description:
     "Sign in to the School Based Assessment (SBA) Portal with your EMIS code and password to generate assessment papers, manage students and record results.",
   keywords: [

@@ -1,11 +1,11 @@
 /**
  * SBA Portal — Community Project
- * Shared school-login screen (server component) — rendered at /school/login
+ * Shared dual login screen (server component) — rendered at /school/login
  * (canonical) and at the site root / exactly like the deployed portal.
  * Green gradient, white card, logo, live info banner (admin-managed paper
- * windows), EMIS + password form, footer.
+ * windows), DUAL login tabs (School EMIS + Admin email), footer.
  */
-import LoginForm from "@/components/LoginForm";
+import DualLoginTabs from "@/components/DualLoginTabs";
 import { prisma } from "@/lib/db";
 
 /** Join a list the way the portal banner does: "6, 7 and 8". */
@@ -117,9 +117,9 @@ export default async function SchoolLoginScreen({
 
                   {/* Header */}
                   <div className="text-center my-2">
-                    <h3 className="font-weight-bold text-dark mb-1">School Login</h3>
+                    <h3 className="font-weight-bold text-dark mb-1">Portal Login</h3>
                     <p className="text-muted mb-0">
-                      Access your School Based Assessment portal
+                      Sign in as a School (EMIS code) or as Platform Admin (email)
                     </p>
                   </div>
 
@@ -165,7 +165,7 @@ export default async function SchoolLoginScreen({
                     </div>
                   </div>
 
-                  <LoginForm />
+                  <DualLoginTabs />
 
                   {/* Footer */}
                   <div className="text-center mt-4">

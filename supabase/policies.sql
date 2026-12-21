@@ -12,6 +12,7 @@
 -- Schools: no direct API access for anon/authenticated
 alter table public.schools enable row level security;
 alter table public.admins enable row level security;
+alter table public.paper_blueprints enable row level security;
 
 -- Students / results / papers / promotions: deny API access
 -- (the app connects with the service-level Postgres role, bypassing RLS,

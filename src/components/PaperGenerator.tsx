@@ -51,6 +51,10 @@ export interface GenerateResponse {
   total_marks: number;
   tehsil_id: number;
   paper_id: number;
+  // Blueprint meta (admin-designed professional paper)
+  blueprint_name?: string | null;
+  time_minutes?: number | null;
+  instructions?: string;
   items: Item[];
 }
 
@@ -174,6 +178,29 @@ export default function PaperGenerator({
   const mcqs = paper?.items.filter((q) => q.item_type === "MCQ") ?? [];
   const rrqs = paper?.items.filter((q) => q.item_type === "RRQ") ?? [];
   const erqs = paper?.items.filter((q) => q.item_type === "ERQ") ?? [];
+  const mcqMarks = mcqs.reduce((s, q) => s + (q.total_marks || 0), 0);
+  const rrqMarks = rrqs.reduce((s, q) => s + (q.total_marks || 0), 0);
+  const erqMarks = erqs.reduce((s, q) => s + (q.total_marks || 0), 0);
+
+  /** Professional section header with question count and marks subtotal. */
+  function sectionHeader(
+    key: "MCQ" | "RRQ" | "ERQ",
+    questions: typeof mcqs,
+    marks: number
+  ) {
+    return (
+      <h5 className={`font-weight-bold mt-3 ${isUrdu ? "urdu-section" : ""}`}>
+        {isUrdu ? SECTION_TITLES[key][0] : SECTION_TITLES[key][1]}
+        {!isUrdu && questions.length > 0 ? (
+          <span className="text-muted" style={{ fontSize: ".8rem", fontWeight: 500 }}>
+            {" "}
+            ({questions.length} Question{questions.length > 1 ? "s" : ""} · {num(marks)}{" "}
+            Mark{marks === 1 ? "" : "s"})
+          </span>
+        ) : null}
+      </h5>
+    );
+  }
 
   let qNum = 0;
 
@@ -336,25 +363,56 @@ export default function PaperGenerator({
 
               <div className="col-md-8">
                 <div className="card shadow-sm paper-sheet">
-                  <div className="card-body text-capitalize" id="paperContent">
-                    <h5 className="mb-3">
-                      <strong>School:</strong> {schoolName} <br />
-                      <strong>Tehsil:</strong> {tehsilName} <br />
-                      <strong>Class:</strong> {paper.grade}
-                      <br />
-                      <strong>Subject:</strong> {paper.subject}
-                      <br />
-                      <strong>Type:</strong>{" "}
-                      {paper.paper_type === "formative" ? "Formative" : "Semester"}
-                      <br />
-                      <strong>Term:</strong>{" "}
-                      {paper.paper_type === "formative" ? paper.month : paper.semester}
-                      <br />
-                      <strong>Academic Year:</strong> {paper.academic_year}
-                      <br />
-                      <strong>Total Marks:</strong> {num(paper.total_marks)}
-                    </h5>
-                    <hr />
+                  <div className="card-body" id="paperContent">
+                    {/* Professional exam paper header */}
+                    <div className="paper-head text-center border-bottom pb-3 mb-3">
+                      <h4 className="font-weight-bold mb-1">SCHOOL BASED ASSESSMENT</h4>
+                      <div className="paper-head__sub font-weight-medium">
+                        {paper.paper_type === "formative" ? "Formative Assessment" : "Semester Examination"}{" "}
+                        — {paper.academic_year}
+                      </div>
+                      <div className="row text-left mt-3" style={{ fontSize: ".95rem" }}>
+                        <div className="col-sm-6 mb-1">
+                          <strong>School:</strong> {schoolName}
+                        </div>
+                        <div className="col-sm-6 mb-1">
+                          <strong>Tehsil:</strong> {tehsilName}
+                        </div>
+                        <div className="col-sm-6 mb-1">
+                          <strong>Class:</strong> {paper.grade}
+                        </div>
+                        <div className="col-sm-6 mb-1">
+                          <strong>Subject:</strong> {paper.subject}
+                        </div>
+                        <div className="col-sm-6 mb-1">
+                          <strong>Term:</strong>{" "}
+                          {paper.paper_type === "formative" ? paper.month : paper.semester}
+                        </div>
+                        <div className="col-sm-6 mb-1">
+                          <strong>Total Marks:</strong> {num(paper.total_marks)}
+                        </div>
+                        {paper.time_minutes ? (
+                          <div className="col-sm-6 mb-1">
+                            <strong>Time Allowed:</strong> {num(paper.time_minutes)} minutes
+                          </div>
+                        ) : null}
+                        {paper.blueprint_name ? (
+                          <div className="col-sm-6 mb-1">
+                            <strong>Paper Blueprint:</strong> {paper.blueprint_name}
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    {/* Blueprint instructions (admin-defined) */}
+                    {paper.instructions ? (
+                      <div className="paper-instructions border rounded p-3 mb-3 bg-light">
+                        <strong>
+                          <i className="fas fa-info-circle mr-1" /> Instructions:
+                        </strong>
+                        <div className="paper-instructions__body">{paper.instructions}</div>
+                      </div>
+                    ) : null}
                     <div id="questionsArea">
                       {paper.items.length === 0 ? (
                         <p className="text-danger text-center">
@@ -365,9 +423,7 @@ export default function PaperGenerator({
                           {/* Section A – MCQ */}
                           {mcqs.length > 0 && (
                             <>
-                              <h5 className={`font-weight-bold mt-3 ${isUrdu ? "urdu-section" : ""}`}>
-                                {isUrdu ? SECTION_TITLES.MCQ[0] : SECTION_TITLES.MCQ[1]}
-                              </h5>
+                              {sectionHeader("MCQ", mcqs, mcqMarks)}
                               {mcqs.map((q) => {
                                 const n = ++qNum;
                                 return (
@@ -399,9 +455,7 @@ export default function PaperGenerator({
                           {/* Section B – RRQ */}
                           {rrqs.length > 0 && (
                             <>
-                              <h5 className={`font-weight-bold mt-4 ${isUrdu ? "urdu-section" : ""}`}>
-                                {isUrdu ? SECTION_TITLES.RRQ[0] : SECTION_TITLES.RRQ[1]}
-                              </h5>
+                              {sectionHeader("RRQ", rrqs, rrqMarks)}
                               {rrqs.map((q) => {
                                 const n = ++qNum;
                                 return (
@@ -421,9 +475,7 @@ export default function PaperGenerator({
                           {/* Section C – ERQ */}
                           {erqs.length > 0 && (
                             <>
-                              <h5 className={`font-weight-bold mt-4 ${isUrdu ? "urdu-section" : ""}`}>
-                                {isUrdu ? SECTION_TITLES.ERQ[0] : SECTION_TITLES.ERQ[1]}
-                              </h5>
+                              {sectionHeader("ERQ", erqs, erqMarks)}
                               {erqs.map((q) => {
                                 const n = ++qNum;
                                 return (

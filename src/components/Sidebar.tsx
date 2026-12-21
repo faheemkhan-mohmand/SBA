@@ -21,6 +21,7 @@ const MENU = [
   { href: "/school/results", icon: "fa fa-chart-line", label: "Add Result" },
   { href: "/school/results/manual/create", icon: "fa fa-pen", label: "Add Manual Result" },
   { href: "/school/view-results", icon: "fa fa-eye", label: "View Result" },
+  { href: "/school/settings", icon: "fa fa-cog", label: "School Settings" },
 ];
 
 export default function Sidebar({ schoolName }: SidebarProps) {

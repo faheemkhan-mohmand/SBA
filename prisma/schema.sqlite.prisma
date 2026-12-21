@@ -246,6 +246,31 @@ model Paper {
 }
 
 // ─────────────────────────────────────────────────────────────
+// Paper blueprints — admin-designed professional paper structures.
+// The ACTIVE blueprint for a paper type drives the school paper
+// generator: question counts per section, exam duration and printed
+// instructions. Marks per question stay on the item-bank questions
+// (admin-editable), so results validation is never affected.
+// ─────────────────────────────────────────────────────────────
+model PaperBlueprint {
+  id           Int      @id @default(autoincrement())
+  name         String // e.g. "Standard Semester Paper"
+  paperType    String // formative | semester
+  mcqCount     Int      @default(10)
+  rrqCount     Int      @default(4)
+  erqCount     Int      @default(1)
+  timeMinutes  Int      @default(90)
+  instructions String   @default("") // printed on the paper header
+  academicYear String   @default("2026-27")
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([paperType, isActive])
+  @@map("paper_blueprints")
+}
+
+// ─────────────────────────────────────────────────────────────
 // Promotion batches — bulk/single student promotions with undo
 // ─────────────────────────────────────────────────────────────
 model PromotionBatch {

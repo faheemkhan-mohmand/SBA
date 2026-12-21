@@ -13,7 +13,9 @@ const MENU = [
   { href: "/admin", icon: "fas fa-gauge-high", label: "Overview", exact: true },
   { href: "/admin/schools", icon: "fas fa-school", label: "Schools" },
   { href: "/admin/item-bank", icon: "fas fa-book", label: "Item Bank" },
+  { href: "/admin/blueprints", icon: "fas fa-layer-group", label: "Paper Blueprints" },
   { href: "/admin/paper-controls", icon: "fas fa-sliders", label: "Paper Controls" },
+  { href: "/admin/results", icon: "fas fa-chart-bar", label: "Results Overview" },
 ];
 
 export default function AdminShell({
@@ -70,7 +72,7 @@ export default function AdminShell({
         </ul>
 
         <div className="admin-foot">
-          <i className="fas fa-code-branch mr-1" /> Community Project — v3.0
+          <i className="fas fa-code-branch mr-1" /> Community Project — v3.1
         </div>
       </aside>
 

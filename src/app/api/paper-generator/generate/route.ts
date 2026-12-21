@@ -80,7 +80,20 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid grade or subject." }, { status: 422 });
   }
 
-  const bp = BLUEPRINT[paper_type];
+  // Paper structure: the ACTIVE admin-designed blueprint for this paper
+  // type wins; the built-in defaults are only the fallback when the admin
+  // has not created one yet.
+  const blueprint = await prisma.paperBlueprint.findFirst({
+    where: { paperType: paper_type, isActive: true },
+    orderBy: [{ academicYear: "desc" }, { updatedAt: "desc" }],
+  });
+  const bp = blueprint
+    ? {
+        MCQ: blueprint.mcqCount,
+        RRQ: blueprint.rrqCount,
+        ERQ: blueprint.erqCount,
+      }
+    : BLUEPRINT[paper_type];
   const picked: { id: number; type: string }[] = [];
 
   for (const [type, count] of Object.entries(bp)) {
@@ -174,6 +187,10 @@ export async function POST(request: NextRequest) {
     total_marks: totalMarks,
     tehsil_id: null,
     paper_id: paperRow.id,
+    // Blueprint meta (professional paper layout)
+    blueprint_name: blueprint?.name ?? null,
+    time_minutes: blueprint?.timeMinutes ?? null,
+    instructions: blueprint?.instructions ?? "",
     items,
   });
 }

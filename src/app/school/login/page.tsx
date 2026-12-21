@@ -1,6 +1,6 @@
 /**
  * SBA Portal — Community Project
- * /school/login — exact replica of the original login page (canonical):
+ * /school/login — the portal's canonical entry (dual role login):
  * green gradient, white card with logo, header, live info banner that
  * announces the admin-configured paper windows exactly like the deployed
  * portal, e.g. "Paper generation is enabled for Semester-2, Grade 6,7 and 8
@@ -12,11 +12,12 @@ import SchoolLoginScreen from "@/components/SchoolLoginScreen";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
-  title: "School Login",
+  title: "School & Admin Login",
   description:
-    "Sign in to the School Based Assessment (SBA) Portal with your EMIS code and password to generate assessment papers, manage students and record results.",
+    "Sign in to the School Based Assessment (SBA) Portal — schools with their EMIS code and password, platform admins with email and password.",
   keywords: [
     "School Login",
+    "Admin Login",
     "SBA Portal",
     "School Based Assessment",
     "EMIS code login",
