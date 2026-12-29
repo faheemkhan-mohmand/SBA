@@ -45,6 +45,22 @@ export async function POST(request: NextRequest) {
   });
   const maxById = new Map(items.map((i) => [i.id, i.marks]));
 
+  // TENANCY GUARD: every student in the payload must belong to the caller's
+  // school. Without this a school session could upsert results for another
+  // school's students (cross-tenant write).
+  const ownedStudents = await prisma.student.findMany({
+    where: { id: { in: student_ids }, schoolId: session.schoolId },
+    select: { id: true },
+  });
+  const ownedIds = new Set(ownedStudents.map((s) => s.id));
+  const foreign = student_ids.filter((sid) => !ownedIds.has(sid));
+  if (foreign.length > 0) {
+    return NextResponse.json(
+      { success: false, message: "One or more students do not belong to your school." },
+      { status: 403 }
+    );
+  }
+
   for (const sid of student_ids) {
     const marks = results[String(sid)];
     if (!marks) continue;

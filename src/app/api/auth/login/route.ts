@@ -7,7 +7,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { createSession } from "@/lib/auth";
-import { allow, reset as resetRate } from "@/lib/rateLimit";
+import { allow, reset as resetRate, allowKey, resetKey } from "@/lib/rateLimit";
 
 const loginSchema = z.object({
   emis_code: z
@@ -49,6 +49,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Per-account lockout: 5 failures per EMIS code per 15 minutes —
+    // cannot be bypassed by rotating X-Forwarded-For (defense in depth
+    // on top of the per-IP bucket above).
+    if (!allowKey("school-emis:" + parsed.data.emis_code, 5)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Too many failed attempts for this EMIS code. Try again in 15 minutes.",
+        },
+        { status: 429 }
+      );
+    }
+
     const school = await prisma.school.findUnique({
       where: { emisCode: parsed.data.emis_code },
     });
@@ -75,6 +88,7 @@ export async function POST(request: NextRequest) {
       district: school.district,
     });
     resetRate(request, "school-login");
+    resetKey("school-emis:" + parsed.data.emis_code);
 
     return NextResponse.json({ success: true, redirect: "/school/dashboard" });
   } catch (error) {

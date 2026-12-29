@@ -40,6 +40,27 @@ export async function PUT(
   }
 
   const body = await request.json().catch(() => null);
+
+  // Quick toggle path: { toggleActive: boolean } — used by the Schools list
+  // for one-click suspend / activate without resending the whole profile.
+  if (
+    body &&
+    typeof body === "object" &&
+    "toggleActive" in body &&
+    typeof (body as { toggleActive?: unknown }).toggleActive === "boolean"
+  ) {
+    const school = await prisma.school.update({
+      where: { id: schoolId },
+      data: { isActive: (body as { toggleActive: boolean }).toggleActive },
+      select: { id: true, name: true, isActive: true },
+    });
+    return NextResponse.json({
+      success: true,
+      message: school.isActive ? "School activated." : "School suspended.",
+      school: { id: school.id, name: school.name },
+    });
+  }
+
   const parsed = updateSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(

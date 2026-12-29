@@ -1,7 +1,8 @@
 /**
  * SBA Portal — Community Project
- * Admin console shell: dark sidebar (Overview, Schools, Item Bank,
- * Paper Controls), topbar with admin identity + logout, responsive.
+ * Admin console shell v3.2: dark sidebar (Overview, Schools, Item Bank,
+ * Paper Blueprints, Paper Controls, Results, Settings), topbar with admin
+ * identity + logout, responsive off-canvas mobile navigation.
  */
 "use client";
 
@@ -16,6 +17,7 @@ const MENU = [
   { href: "/admin/blueprints", icon: "fas fa-layer-group", label: "Paper Blueprints" },
   { href: "/admin/paper-controls", icon: "fas fa-sliders", label: "Paper Controls" },
   { href: "/admin/results", icon: "fas fa-chart-bar", label: "Results Overview" },
+  { href: "/admin/settings", icon: "fas fa-user-gear", label: "Settings" },
 ];
 
 export default function AdminShell({
@@ -29,10 +31,11 @@ export default function AdminShell({
 }) {
   const pathname = usePathname();
   const [busy, setBusy] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
 
   // Close the mobile sidebar on route change
   useEffect(() => {
-    document.body.classList.remove("admin-nav-open");
+    setNavOpen(false);
   }, [pathname]);
 
   async function logout() {
@@ -46,7 +49,7 @@ export default function AdminShell({
   }
 
   return (
-    <div className="admin-body">
+    <div className={`admin-body${navOpen ? " admin-nav-open" : ""}`}>
       <aside className="admin-sidebar">
         <Link className="admin-brand" href="/admin">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -72,9 +75,19 @@ export default function AdminShell({
         </ul>
 
         <div className="admin-foot">
-          <i className="fas fa-code-branch mr-1" /> Community Project — v3.1
+          <i className="fas fa-code-branch mr-1" /> Community Project — v3.2
         </div>
       </aside>
+
+      {/* Mobile backdrop: tap to close the sidebar */}
+      {navOpen ? (
+        <button
+          type="button"
+          className="admin-backdrop"
+          aria-label="Close menu"
+          onClick={() => setNavOpen(false)}
+        />
+      ) : null}
 
       <div className="admin-main">
         <header className="admin-topbar">
@@ -82,14 +95,15 @@ export default function AdminShell({
             type="button"
             className="admin-burger"
             aria-label="Toggle menu"
-            onClick={() => document.body.classList.toggle("admin-nav-open")}
+            onClick={() => setNavOpen((v) => !v)}
           >
             <i className="fas fa-bars" />
           </button>
           <h1 className="admin-title h6 mb-0">SBA Platform Administration</h1>
           <span className="admin-who">
             <i className="fas fa-user-shield mr-1" />
-            {adminName} · {adminEmail}
+            <span className="admin-who__name">{adminName}</span>
+            <span className="admin-who__email"> · {adminEmail}</span>
           </span>
           <button
             className="btn btn-sm btn-outline-danger"
