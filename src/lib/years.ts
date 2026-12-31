@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Academic-year helpers. The working year is per-school
  * (School.currentAcademicYear, admin-controlled) — never hardcoded.
  */

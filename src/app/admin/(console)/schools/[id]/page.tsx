@@ -1,6 +1,6 @@
 /**
- * SBA Portal — Community Project
- * /admin/schools/[id] v3.2 — manage one school: profile edit, password
+ * SBA Portal
+ * /admin/schools/[id]  — manage one school: profile edit, password
  * reset, suspend, plus searchable/paginated students, recent results and
  * papers with accurate platform counts.
  */
@@ -8,6 +8,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import SchoolEditForm from "@/components/admin/SchoolEditForm";
+import { getAcademicYears, getDefaultAcademicYear } from "@/lib/refdata";
 
 export const dynamic = "force-dynamic";
 
@@ -55,7 +56,8 @@ export default async function AdminSchoolDetailPage({
     ];
   }
 
-  const [studentTotal, students] = await Promise.all([
+  const fallback = await getDefaultAcademicYear();
+  const [studentTotal, students, districts, tehsils, years] = await Promise.all([
     prisma.student.count({ where: studentWhere }),
     prisma.student.findMany({
       where: studentWhere,
@@ -64,6 +66,9 @@ export default async function AdminSchoolDetailPage({
       take: PER_PAGE,
       include: { grade: true },
     }),
+    prisma.district.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    prisma.tehsil.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, districtId: true } }),
+    getAcademicYears(fallback),
   ]);
   const studentPages = Math.max(1, Math.ceil(studentTotal / PER_PAGE));
 
@@ -97,17 +102,26 @@ export default async function AdminSchoolDetailPage({
             </div>
             <div className="card-body">
               <SchoolEditForm
+                districts={districts}
+                tehsils={tehsils}
+                years={years}
                 school={{
                   id: school.id,
                   name: school.name,
                   emisCode: school.emisCode,
+                  schoolType: school.schoolType,
                   level: school.level,
                   zone: school.zone,
                   district: school.district,
                   tehsil: school.tehsil,
+                  districtId: school.districtId,
+                  tehsilId: school.tehsilId,
                   headTeacher: school.headTeacher,
+                  headTeacherPhone: school.headTeacherPhone,
                   phone: school.phone,
                   email: school.email,
+                  numberOfTeachers: school.numberOfTeachers,
+                  gender: school.gender,
                   currentAcademicYear: school.currentAcademicYear,
                   isActive: school.isActive,
                 }}
@@ -152,12 +166,20 @@ export default async function AdminSchoolDetailPage({
               <i className="fas fa-id-card mr-2 text-success" /> School Profile
             </h6>
             <dl className="admin-dl">
+              <dt>School Type</dt>
+              <dd>{school.schoolType}</dd>
+              <dt>School Gender</dt>
+              <dd>{school.gender || "—"}</dd>
+              <dt>Level</dt>
+              <dd>{school.level}</dd>
               <dt>Head Teacher</dt>
               <dd>{school.headTeacher || "—"}</dd>
-              <dt>Phone</dt>
-              <dd>{school.phone || "—"}</dd>
+              <dt>Head Teacher Phone</dt>
+              <dd>{school.headTeacherPhone || school.phone || "—"}</dd>
               <dt>Email</dt>
               <dd className="text-break">{school.email || "—"}</dd>
+              <dt>Number of Teachers</dt>
+              <dd>{school.numberOfTeachers}</dd>
               <dt>Zone</dt>
               <dd>{school.zone}</dd>
             </dl>

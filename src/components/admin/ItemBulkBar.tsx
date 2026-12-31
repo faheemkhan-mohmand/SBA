@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * ItemBulkBar — bulk actions for the item-bank list: select-all,
  * activate / deactivate / delete the checked questions.
  * Reads the server-rendered checkboxes from the DOM (name="item-ids").

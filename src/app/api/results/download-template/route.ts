@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * GET /api/results/download-template — Excel marks template for a paper:
  * student rows with one column per question (Q1..Qn) + obtained.
  */

@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * /school/students/create — Add New Student page (exact replica).
  */
 import { redirect } from "next/navigation";

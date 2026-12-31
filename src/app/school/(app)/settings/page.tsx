@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * /school/settings — school self-service profile management: edit school
  * name, head teacher, phone, email, district and tehsil. Identity fields
  * (EMIS, level, zone, academic year) are read-only (admin-controlled).

@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * robots.txt — allow public pages, keep the private app and APIs out
  * of every index (school portal pages, admin console, API routes).
  */

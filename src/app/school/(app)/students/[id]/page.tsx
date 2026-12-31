@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * /school/students/[id] — Student Details (exact replica sections:
  * Personal Information, Current Enrollment, Enrollment History).
  */

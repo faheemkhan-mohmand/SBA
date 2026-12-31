@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * POST /api/students/import — bulk import students from an Excel file.
  * Expected columns (same as the original sample):
  * academic_year, grade, student_name, father_name, gender, section,

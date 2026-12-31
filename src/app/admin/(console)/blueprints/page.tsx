@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * /admin/blueprints — paper blueprint management (professional paper
  * structures used by the school paper generator).
  */

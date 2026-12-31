@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * POST /api/setup — first-run bootstrap. Only works while NO admin
  * exists. Creates the super-admin account, the first school and the
  * reference data (grades, subjects, paper windows). The app ships with

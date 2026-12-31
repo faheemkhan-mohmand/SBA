@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * /school/results — Add Student Result page.
  */
 import { redirect } from "next/navigation";

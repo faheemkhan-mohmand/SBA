@@ -1,5 +1,5 @@
--- SBA Portal v3.1: additive migration for admin-configurable paper blueprints.
--- Generated from the v3.0 -> v3.1 Prisma schema diff.
+-- SBA Portal : additive migration for admin-configurable paper blueprints.
+-- Generated from the v3.0 ->  Prisma schema diff.
 -- No existing tables or data are modified.
 
 CREATE TABLE "paper_blueprints" (

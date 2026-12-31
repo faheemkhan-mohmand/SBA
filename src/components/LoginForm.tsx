@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * School login page — exact replica of the original:
  * green gradient background, white login card, EMIS code + password with
  * emoji icons, password toggle, info alerts, forgot-password link.

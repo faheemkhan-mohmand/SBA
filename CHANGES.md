@@ -1,12 +1,12 @@
-# SBA Portal — v3.1 "SaaS Complete" Changelog
+# SBA Portal —  "SaaS Complete" Changelog
 
-Upgrade from v3.0 → v3.1. Everything below is live-tested end-to-end
+Upgrade from v3.0 → . Everything below is live-tested end-to-end
 (75/75 automated checks passing, including backend SQL verification of
 every database write).
 
 ## 1. Unified Dual-Role Login Page (the big fix)
 
-**Problem:** the login page only had the school form (EMIS + password) —
+**Problem:** the login page only had the school form (EMIS + password)
 there was no visible way for platform admins to sign in.
 
 **Fix:** `/` and `/school/login` now show a tabbed card:
@@ -106,7 +106,7 @@ SQL verification of the database:
     after first run (403)
 11. Blueprint delete → SQL row-count verification
 
-## Changed / Added Files (v3.0 → v3.1)
+## Changed / Added Files (v3.0 → )
 
 **New (13):**
 - `src/components/DualLoginTabs.tsx`
@@ -126,10 +126,10 @@ SQL verification of the database:
 - `src/components/SchoolLoginScreen.tsx` — dual login tabs, header copy
 - `src/components/PaperGenerator.tsx` — blueprint meta + professional layout
 - `src/components/Sidebar.tsx` — School Settings link
-- `src/components/admin/AdminShell.tsx` — 2 new menu items, v3.1 footer
+- `src/components/admin/AdminShell.tsx` — 2 new menu items,  footer
 - `src/app/globals.css` — login tabs + paper layout styles
 - `src/app/page.tsx` — dual login metadata
 - `src/app/school/login/page.tsx` — dual login metadata
 - `src/app/api/paper-generator/generate/route.ts` — blueprint-driven structure
-- `package.json` — v3.1.0
+- `package.json`
 - `DEPLOYMENT.md` — feature table updated

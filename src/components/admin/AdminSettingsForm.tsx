@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * AdminSettingsForm — super-admin self-service password change and
  * account overview (session identity).
  */

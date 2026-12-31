@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Tiny in-memory rate limiter for the authentication endpoints.
  * Per instance (fine for a single Next.js server); swap for Redis or
  * an edge limiter when running multiple instances.

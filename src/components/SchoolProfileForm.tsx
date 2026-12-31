@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * School self-service profile form (client) — editable fields are name,
  * head teacher, phone, email, district and tehsil. Identity fields
  * (EMIS, level, zone, academic year) are shown read-only: they are

@@ -1,7 +1,7 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Forgot password form (exact replica: email + Send Reset Link +
- * back-to-login link). The community edition logs the reset request on
+ * back-to-login link). The SBA Portal logs the reset request on
  * the server; wire a mail provider (see README) for real delivery.
  */
 "use client";

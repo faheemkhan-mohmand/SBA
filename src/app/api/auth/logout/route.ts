@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * POST /api/auth/logout — destroys the session cookie.
  */
 import { NextResponse } from "next/server";

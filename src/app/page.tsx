@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * The site root serves the School Login screen directly (exactly like
  * the deployed portal) — canonical URL stays /school/login for SEO.
  */

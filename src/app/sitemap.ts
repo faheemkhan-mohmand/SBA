@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * sitemap.xml — public pages only (app pages are private).
  * The root serves the School Login screen (canonical: /school/login).
  */

@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Reference data: grades (Grade-1…8), the standard SBA subject taxonomy and
  * default paper-generation windows. This is taxonomy/config data — NOT user
  * data. It is created at first-run /setup (and by the optional demo seed) so
@@ -110,5 +110,19 @@ export async function ensureReferenceData(academicYear: string): Promise<void> {
         },
       });
     }
+  }
+
+  // Admin reference data: academic year label + the two zone year settings
+  await prisma.academicYear.upsert({
+    where: { label: academicYear },
+    update: {},
+    create: { label: academicYear },
+  });
+  for (const zone of ["Summer Zone", "Winter Zone"]) {
+    await prisma.zoneSetting.upsert({
+      where: { zone },
+      update: {},
+      create: { zone, currentAcademicYear: academicYear },
+    });
   }
 }

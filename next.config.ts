@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Next.js configuration: security headers (CSP, HSTS), compression,
  * optimized images, long-cached static assets.
  */

@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * /school/login — the portal's canonical entry (dual role login):
  * green gradient, white card with logo, header, live info banner that
  * announces the admin-configured paper windows exactly like the deployed

@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * /school/students/[id]/history — student history: enrollment timeline
  * and recorded results per assessment.
  */

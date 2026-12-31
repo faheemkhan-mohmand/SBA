@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Toast notification (exact replica of the portal toast: slides in,
  * auto-dismisses, success/danger/info/warning variants).
  */

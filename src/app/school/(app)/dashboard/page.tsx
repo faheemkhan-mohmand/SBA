@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * /school/dashboard — exact replica of the original dashboard:
  * welcome header, stat cards, school information, head teacher,
  * account settings + change password.

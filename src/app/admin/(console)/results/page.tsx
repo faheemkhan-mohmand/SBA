@@ -1,6 +1,6 @@
 /**
- * SBA Portal — Community Project
- * /admin/results v3.2 — platform-wide results with rich filters
+ * SBA Portal
+ * /admin/results  — platform-wide results with rich filters
  * (school, type, semester, district, student search), pagination and
  * CSV export. The "control everything" analytics view.
  */

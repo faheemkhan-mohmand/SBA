@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * /school/results/manual/create — Add Manual Results page.
  */
 import { redirect } from "next/navigation";

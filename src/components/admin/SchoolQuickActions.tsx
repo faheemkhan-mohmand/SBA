@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * SchoolQuickActions — row-level admin actions for the Schools list:
  * instant suspend/activate toggle and password reset (inline form).
  */

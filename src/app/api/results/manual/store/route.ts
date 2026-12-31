@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * POST /api/results/manual/store — save manual results (obtained marks
  * per student for the selected assessment).
  */
@@ -7,6 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
+import { logEvent } from "@/lib/log";
 
 const schema = z.object({
   paper_type: z.enum(["formative", "semester"]),
@@ -98,6 +99,14 @@ export async function POST(request: NextRequest) {
       },
     });
   }
+
+  await logEvent({
+    actionType: "results_recorded",
+    description: "Manual results recorded (" + (paper_type === "formative" ? month || "Formative" : semester || "Semester") + ") for " + students.length + " student(s).",
+    schoolId: school.id,
+    schoolName: school.name,
+    tehsilName: school.tehsil,
+  });
 
   return NextResponse.json({
     success: true,

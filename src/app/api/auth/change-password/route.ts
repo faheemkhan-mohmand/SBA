@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * POST /api/auth/change-password — current + new + confirm password.
  */
 import { NextRequest, NextResponse } from "next/server";

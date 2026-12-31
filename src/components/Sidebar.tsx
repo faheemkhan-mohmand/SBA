@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Sidebar (exact replica of the portal menu): logo, school name and the
  * seven navigation items with Font Awesome icons.
  */

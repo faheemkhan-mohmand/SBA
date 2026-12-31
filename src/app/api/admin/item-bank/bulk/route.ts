@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * PATCH /api/admin/item-bank/bulk — bulk activate / deactivate / delete
  * a set of item-bank questions (super-admin only, Zod-validated ids).
  */

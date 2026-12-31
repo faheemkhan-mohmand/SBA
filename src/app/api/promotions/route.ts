@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * POST /api/promotions — promote or archive students (single or bulk),
  * replicating the live portal's flow:
  *  - promote: the source record stays in the previous year (status
@@ -14,6 +14,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { prevYear } from "@/lib/years";
+import { logEvent } from "@/lib/log";
 
 const schema = z.object({
   mode: z.enum(["single", "bulk"]),
@@ -89,6 +90,7 @@ export async function POST(request: NextRequest) {
   const pairs: string[] = [];
   let fromGradeId = students[0].gradeId;
   let toGradeId = students[0].gradeId;
+  let batchId = 0;
 
   // Whole batch succeeds or fails together
   await prisma.$transaction(async (tx) => {
@@ -156,7 +158,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    await tx.promotionBatch.create({
+    const batch = await tx.promotionBatch.create({
       data: {
         schoolId: session.schoolId,
         studentIds: JSON.stringify(pairs),
@@ -166,7 +168,19 @@ export async function POST(request: NextRequest) {
         toYear: targetYear,
         remark: remark || null,
       },
+      select: { id: true },
     });
+    batchId = batch.id;
+  });
+
+  const promotedCount = action === "promote" ? students.length : 0;
+  const archivedCount = action === "archive" ? students.length : 0;
+  await logEvent({
+    actionType: "student_promotion",
+    description: "Batch #" + batchId + ": " + students.length + " considered, " + promotedCount + " promoted, 0 retained, " + archivedCount + " archived, 0 skipped.",
+    schoolId: school.id,
+    schoolName: school.name,
+    tehsilName: school.tehsil,
   });
 
   return NextResponse.json({

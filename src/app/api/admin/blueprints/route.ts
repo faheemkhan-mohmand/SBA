@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * /api/admin/blueprints — paper blueprint management (super-admin).
  * POST: create a blueprint (professional paper structure: question counts
  * per section, exam duration, printed instructions).

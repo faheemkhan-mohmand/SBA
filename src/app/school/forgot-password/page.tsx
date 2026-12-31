@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * /school/forgot-password — exact replica of the original: green
  * gradient card with email field and "Send Reset Link".
  */

@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * 404 not-found page (portal-styled).
  */
 import Link from "next/link";

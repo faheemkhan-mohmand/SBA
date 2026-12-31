@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Super-admin login form (email + password).
  */
 "use client";

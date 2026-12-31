@@ -1,47 +1,35 @@
 /**
- * SBA Portal — Community Project
- * /api/admin/paper-controls — POST create a paper-generation window
- * (type + grades + subjects + academic year). Super-admin only.
+ * SBA Portal
+ * POST /api/admin/paper-controls — create a paper-generation permission
+ * (the live "Paper Permissions" control). Super-admin only.
  */
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getAdminSession } from "@/lib/auth";
-
-const schema = z.object({
-  paperType: z.enum(["formative", "semester"]),
-  semester: z.union([z.literal(1), z.literal(2), z.null()]).optional(),
-  academicYear: z.string().regex(/^\d{4}-\d{2}$/),
-  gradeIds: z.array(z.coerce.number().int().positive()).min(1),
-  subjectIds: z.array(z.coerce.number().int().positive()).min(1),
-  zone: z.enum(["Summer Zone", "Winter Zone"]).optional().or(z.literal("")),
-});
+import { paperControlSchema, paperControlToDb } from "@/lib/paperControl";
 
 export async function POST(request: NextRequest) {
   const admin = await getAdminSession();
   if (!admin) {
     return NextResponse.json({ success: false, message: "Admin access required." }, { status: 401 });
   }
-
-  const body = await request.json().catch(() => null);
-  const parsed = schema.safeParse(body);
+  const parsed = paperControlSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json(
-      { success: false, message: parsed.error.issues[0]?.message ?? "Invalid input." },
-      { status: 422 }
-    );
+    return NextResponse.json({ success: false, message: parsed.error.issues[0]?.message ?? "Invalid input." }, { status: 422 });
   }
-  const d = parsed.data;
-
-  const control = await prisma.paperControl.create({
-    data: {
-      paperType: d.paperType,
-      semester: d.semester ?? null,
-      academicYear: d.academicYear,
-      gradeIds: JSON.stringify(d.gradeIds),
-      subjectIds: JSON.stringify(d.subjectIds),
-      zone: d.zone || null,
-    },
-  });
-  return NextResponse.json({ success: true, control: { id: control.id } });
+  let data;
+  try {
+    data = paperControlToDb(parsed.data);
+  } catch (error) {
+    return NextResponse.json({ success: false, message: (error as Error).message }, { status: 422 });
+  }
+  const [gradeCount, subjectCount] = await Promise.all([
+    prisma.grade.count({ where: { id: { in: parsed.data.gradeIds } } }),
+    prisma.subject.count({ where: { id: { in: parsed.data.subjectIds } } }),
+  ]);
+  if (gradeCount !== parsed.data.gradeIds.length || subjectCount !== parsed.data.subjectIds.length) {
+    return NextResponse.json({ success: false, message: "One or more selected grades or subjects do not exist." }, { status: 422 });
+  }
+  const control = await prisma.paperControl.create({ data });
+  return NextResponse.json({ success: true, message: "Paper permission created.", control: { id: control.id } });
 }

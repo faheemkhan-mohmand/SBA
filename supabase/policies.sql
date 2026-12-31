@@ -1,4 +1,4 @@
--- SBA Portal — Community Project
+-- SBA Portal
 -- Optional Row Level Security policies (defense in depth).
 --
 -- The app already enforces tenancy in the service layer (every query is

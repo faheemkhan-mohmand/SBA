@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * POST /api/students — create a student (auto Student ID: {EMIS}-C{grade}-{roll}).
  */
 import { NextRequest, NextResponse } from "next/server";

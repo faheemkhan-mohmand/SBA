@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Promote Students table — exact replica of the live portal: four stat
  * cards, filter block (grade / section / result status + Filter & Reset),
  * bulk action panel, student table with status & result pills, per-row

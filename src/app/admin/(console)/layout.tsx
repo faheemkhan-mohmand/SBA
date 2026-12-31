@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Authenticated layout for the super-admin console (/admin/*).
  */
 import type { Metadata } from "next";

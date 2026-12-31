@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Super-admin item-bank manager: filter, list, add/edit questions
  * (English + Urdu, MCQ/RRQ/ERQ) and bulk JSON import.
  */

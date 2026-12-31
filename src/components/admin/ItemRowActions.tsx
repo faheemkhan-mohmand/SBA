@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * ItemRowActions — per-row delete for the item-bank list (edit is a
  * plain link to ?edit=<id> handled by the server page).
  */

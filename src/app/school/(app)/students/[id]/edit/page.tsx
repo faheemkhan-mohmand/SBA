@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * /school/students/[id]/edit — Edit Student page.
  */
 import { notFound, redirect } from "next/navigation";

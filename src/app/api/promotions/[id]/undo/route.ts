@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * POST /api/promotions/[id]/undo — revert a batch exactly like the live
  * portal ("Results will not change"): the copies created in the target year
  * are removed (with any results recorded against them) and the source
@@ -8,6 +8,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
+import { logEvent } from "@/lib/log";
 
 /** Parse a batch's student list — plain ids (legacy) or "src:dst" pairs. */
 function parsePairs(raw: string): { src: number; dst: number | null }[] {
@@ -57,6 +58,15 @@ export async function POST(
       });
     }
     await tx.promotionBatch.delete({ where: { id: batch.id } });
+  });
+
+  const school = await prisma.school.findUnique({ where: { id: session.schoolId }, select: { name: true, tehsil: true } });
+  await logEvent({
+    actionType: "promotion_undo",
+    description: "Batch #" + batch.id + " undone by school #" + session.schoolId + ".",
+    schoolId: session.schoolId,
+    schoolName: school?.name ?? session.schoolName,
+    tehsilName: school?.tehsil ?? null,
   });
 
   return NextResponse.json({ success: true, reverted: pairs.length });

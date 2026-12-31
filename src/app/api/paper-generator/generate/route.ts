@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * POST /api/paper-generator/generate — generate an SBA paper from the
  * item bank (replica of the original AJAX endpoint response shape).
  */
@@ -7,6 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
+import { logEvent } from "@/lib/log";
 
 const schema = z.object({
   paper_type: z.enum(["formative", "semester"]),
@@ -62,6 +63,15 @@ export async function POST(request: NextRequest) {
     }
     // A zone-restricted window only opens for schools in that zone
     if (c.zone && schoolForWindow?.zone !== c.zone) return false;
+    // Allowed periods configured in the admin Paper Permissions screen
+    const months = (c.allowedMonths || "").split(",").map((s) => s.trim()).filter(Boolean);
+    if (paper_type === "formative" && months.length > 0 && !months.includes(month || "")) return false;
+    const sems = (c.allowedSemesters || "").split(",").map((s) => s.trim()).filter(Boolean);
+    if (paper_type === "semester" && sems.length > 0 && !sems.includes(semester || "")) return false;
+    // Schedule window: when both start and end are set, generation must fall inside it
+    const nowMs = Date.now();
+    if (c.scheduleStart && nowMs < c.scheduleStart.getTime()) return false;
+    if (c.scheduleEnd && nowMs > c.scheduleEnd.getTime()) return false;
     return true;
   });
   if (!allowed) {
@@ -83,11 +93,19 @@ export async function POST(request: NextRequest) {
   // Paper structure: the ACTIVE admin-designed blueprint for this paper
   // type wins; the built-in defaults are only the fallback when the admin
   // has not created one yet.
+  // 1) Admin "Paper Formats" (latest version for this grade + subject + type)
+  const paperFormat = await prisma.paperFormat.findFirst({
+    where: { gradeId: grade_id, subjectId: subject_id, paperType: paper_type },
+    orderBy: { version: "desc" },
+  });
+  // 2) Admin paper blueprints (legacy, still supported) 3) built-in defaults
   const blueprint = await prisma.paperBlueprint.findFirst({
     where: { paperType: paper_type, isActive: true },
     orderBy: [{ academicYear: "desc" }, { updatedAt: "desc" }],
   });
-  const bp = blueprint
+  const bp = paperFormat && paperFormat.totalQuestions > 0
+    ? { MCQ: paperFormat.totalMcq, RRQ: paperFormat.totalRrq, ERQ: paperFormat.totalErq }
+    : blueprint
     ? {
         MCQ: blueprint.mcqCount,
         RRQ: blueprint.rrqCount,
@@ -160,9 +178,13 @@ export async function POST(request: NextRequest) {
   const totalMarks = items.reduce((sum, q) => sum + (q.total_marks || 0), 0);
   const academicYear = school.currentAcademicYear;
 
+  const mcqCount = items.filter((i) => i.item_type === "MCQ").length;
+  const rrqCount = items.filter((i) => i.item_type === "RRQ").length;
+  const erqCount = items.filter((i) => i.item_type === "ERQ").length;
   const paperRow = await prisma.paper.create({
     data: {
       schoolId: school.id,
+      tehsilName: school.tehsil,
       gradeId: grade.id,
       subjectId: subject.id,
       academicYear,
@@ -170,11 +192,23 @@ export async function POST(request: NextRequest) {
       month: paper_type === "formative" ? (month || "") : "",
       semester: paper_type === "semester" ? (semester === "Fall" ? 2 : 1) : (semester === "Fall" ? 2 : 1),
       medium: subject.hasUrdu ? "Urdu" : "English",
+      formatVersion: paperFormat?.version ?? 1,
       totalMarks,
-      mcqCount: items.filter((i) => i.item_type === "MCQ").length,
-      crqCount: items.filter((i) => i.item_type !== "MCQ").length,
+      totalQuestions: items.length,
+      mcqCount,
+      rrqCount,
+      erqCount,
+      crqCount: rrqCount + erqCount,
       itemIds: JSON.stringify(items.map((i) => i.id)),
+      createdBy: "school",
     },
+  });
+  await logEvent({
+    actionType: "generate_paper",
+    description: "Generated paper ID: " + paperRow.id,
+    schoolId: school.id,
+    schoolName: school.name,
+    tehsilName: school.tehsil,
   });
 
   return NextResponse.json({
@@ -186,6 +220,8 @@ export async function POST(request: NextRequest) {
     academic_year: academicYear,
     total_marks: totalMarks,
     tehsil_id: null,
+    tehsil: school.tehsil,
+    format_version: paperFormat?.version ?? null,
     paper_id: paperRow.id,
     // Blueprint meta (professional paper layout)
     blueprint_name: blueprint?.name ?? null,

@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * /admin/login — super-admin console sign-in page.
  */
 import type { Metadata } from "next";
@@ -61,7 +61,7 @@ export default async function AdminLoginPage() {
                   <AdminLoginForm />
 
                   <div className="text-center mt-4 footer-text">
-                    SBA Portal — Community Project
+                    SBA Portal
                   </div>
                 </div>
               </div>

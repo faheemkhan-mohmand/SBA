@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Authenticated layout for all /school/* app pages (except login/forgot).
  * Loads the portal assets (Bootstrap 4.5.2 + shell styles) and mounts the
  * app shell. Redirects to the login page when there is no session or the

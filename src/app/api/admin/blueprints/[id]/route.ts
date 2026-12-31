@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * /api/admin/blueprints/[id] — update (PATCH) or delete (DELETE) a paper
  * blueprint. Super-admin only.
  */

@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Middleware: guards the school app (/school/*) behind the school session
  * cookie and the admin console (/admin/*) behind the admin session cookie.
  * /setup is intentionally open — it self-guards (only works before the

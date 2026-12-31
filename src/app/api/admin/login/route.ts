@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * POST /api/admin/login — super-admin email + password sign-in.
  */
 import { NextRequest, NextResponse } from "next/server";

@@ -1,22 +1,23 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Shared dual login screen (server component) — rendered at /school/login
  * (canonical) and at the site root / exactly like the deployed portal.
  * Green gradient, white card, logo, live info banner (admin-managed paper
- * windows), DUAL login tabs (School EMIS + Admin email), footer.
+ * windows AND admin login alerts), DUAL login tabs (School EMIS + Admin
+ * email), footer.
  */
 import DualLoginTabs from "@/components/DualLoginTabs";
 import { prisma } from "@/lib/db";
+import { MONTHS } from "@/lib/constants";
 
 /** Join a list the way the portal banner does: "6, 7 and 8". */
 function bannerJoin(items: string[]): string {
   if (items.length === 0) return "";
   if (items.length === 1) return items[0];
-  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+  return items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
 }
 
-/** One announcement line per active generation window (exact live format:
- *  "… for Semester-2, Grade 6, 7 and 8 for G-Science Subject for Winter Zone (Only) (2025-26)"). */
+/** One announcement line per active generation window (exact live format). */
 function bannerLines(
   controls: {
     paperType: string;
@@ -25,19 +26,14 @@ function bannerLines(
     subjectIds: string;
     zone: string | null;
     academicYear: string;
+    allowedMonths: string;
+    allowedSemesters: string;
   }[],
   gradeOrderById: Map<number, number>,
   subjectNameById: Map<number, string>
 ): string[] {
   return controls.map((c) => {
-    const typeLabel =
-      c.paperType === "formative"
-        ? "Formative"
-        : c.semester === 1
-          ? "Semester-1"
-          : c.semester === 2
-            ? "Semester-2"
-            : "Semester";
+    const typeLabel = c.paperType === "formative" ? "Formative" : "Semester";
     const grades = (JSON.parse(c.gradeIds) as number[])
       .map((id) => gradeOrderById.get(id))
       .filter((n): n is number => typeof n === "number")
@@ -46,12 +42,23 @@ function bannerLines(
     const subjects = (JSON.parse(c.subjectIds) as number[])
       .map((id) => subjectNameById.get(id))
       .filter((n): n is string => Boolean(n));
-    const subjectLabel = `${bannerJoin(subjects)} Subject${subjects.length > 1 ? "s" : ""}`;
-    return `Paper Generation Enabled for ${typeLabel}, Grade ${bannerJoin(grades)} for ${subjectLabel}${
-      c.zone ? ` for ${c.zone} (Only)` : ""
-    } (${c.academicYear})`;
+    const subjectLabel = bannerJoin(subjects) + " Subject" + (subjects.length > 1 ? "s" : "");
+    const months = c.allowedMonths.split(",").map((s) => s.trim()).filter(Boolean);
+    const semesters = c.allowedSemesters.split(",").map((s) => s.trim()).filter(Boolean);
+    let period = "";
+    if (c.paperType === "formative") {
+      period = months.length ? " for " + bannerJoin(months) : "";
+    } else if (semesters.length) {
+      period = " for " + bannerJoin(semesters) + " Semester";
+    } else if (c.semester === 1 || c.semester === 2) {
+      period = " for Semester-" + c.semester;
+    }
+    return "Paper Generation Enabled for " + typeLabel + period + ", Grade " + bannerJoin(grades) + " for " + subjectLabel +
+      (c.zone ? " for " + c.zone + " (Only)" : "") + " (" + c.academicYear + ")";
   });
 }
+
+const ALERT_BADGE: Record<string, string> = { success: "Success", info: "Information", warning: "Warning", danger: "Danger" };
 
 export default async function SchoolLoginScreen({
   suspended,
@@ -60,14 +67,18 @@ export default async function SchoolLoginScreen({
   suspended?: string;
   setup?: string;
 }) {
-  // Live availability banner from the admin-managed paper windows
-  const [controls, grades, subjects] = await Promise.all([
+  // Live availability banner + admin-configured login alerts
+  const [controls, grades, subjects, alerts] = await Promise.all([
     prisma.paperControl.findMany({ where: { isActive: true } }),
     prisma.grade.findMany(),
     prisma.subject.findMany(),
+    prisma.loginAlert.findMany({ where: { status: "active" }, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }], take: 6 }),
   ]);
 
-  let alert: { type: "info" | "warning"; title: string; lines: string[] } | null = null;
+  // Expose the month list for future banner tweaks (keeps the shared constant referenced)
+  void MONTHS;
+
+  let alert: { type: string; title: string; lines: string[] } | null = null;
   if (controls.length > 0) {
     alert = {
       type: "info",
@@ -78,7 +89,7 @@ export default async function SchoolLoginScreen({
         new Map(subjects.map((s) => [s.id, s.name]))
       ),
     };
-  } else {
+  } else if (alerts.length === 0) {
     alert = {
       type: "warning",
       title: "Paper Generation Paused",
@@ -134,36 +145,44 @@ export default async function SchoolLoginScreen({
                     </div>
                   ) : null}
 
-                  {/* Live info alert (exact replica styling) */}
-                  <div className="login-alerts" aria-live="polite">
-                    <div className={`login-alert login-alert--${alert.type}`} role="status">
-                      <div className="login-alert__icon" aria-hidden="true">
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <circle cx="12" cy="12" r="10" />
-                          <path d="M12 16v-4" />
-                          <path d="M12 8h.01" />
-                        </svg>
-                      </div>
-                      <div className="login-alert__body">
-                        <div className="login-alert__top">
-                          <span className="login-alert__title">{alert.title}</span>
-                          <span className="login-alert__badge">Information</span>
+                  {/* Admin-managed login alerts (live "Login Alerts") */}
+                  {alerts.length > 0 ? (
+                    <div className="login-alerts mb-3" aria-live="polite">
+                      {alerts.map((a) => (
+                        <div key={a.id} className={"alert alert-" + a.type + " py-2 px-3 mb-2"} role="status">
+                          <div className="small font-weight-bold">
+                            {a.title || ALERT_BADGE[a.type] || "Notice"}
+                            <span className="badge badge-light border text-dark ml-2">{ALERT_BADGE[a.type] || a.type}</span>
+                          </div>
+                          <div className="small" style={{ whiteSpace: "pre-line" }}>{a.message}</div>
                         </div>
-                        {alert.lines.map((line, i) => (
-                          <p key={i} className="login-alert__message">
-                            {line}
-                          </p>
-                        ))}
+                      ))}
+                    </div>
+                  ) : null}
+
+                  {/* Live info alert (paper windows) */}
+                  {alert ? (
+                    <div className="login-alerts" aria-live="polite">
+                      <div className={"login-alert login-alert--" + alert.type} role="status">
+                        <div className="login-alert__icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 16v-4" />
+                            <path d="M12 8h.01" />
+                          </svg>
+                        </div>
+                        <div className="login-alert__body">
+                          <div className="login-alert__top">
+                            <span className="login-alert__title">{alert.title}</span>
+                            <span className="login-alert__badge">Information</span>
+                          </div>
+                          {alert.lines.map((line, i) => (
+                            <p key={i} className="login-alert__message">{line}</p>
+                          ))}
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  ) : null}
 
                   <DualLoginTabs />
 

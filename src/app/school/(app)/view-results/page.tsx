@@ -1,7 +1,7 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * /school/view-results — Results Overview filter (exact replica with the
- * portal's green-tinted filter card) and /school/view-results/filter —
+ * portal's green-tinted filter card) and /school/view-results/filter
  * the ranked results table (Rank, Roll No, Student Name, Obtained, Total,
  * Percentage, Status, Grade, Actions).
  */

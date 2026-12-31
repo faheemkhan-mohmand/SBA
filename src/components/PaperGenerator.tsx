@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * SBA Paper Generator (exact replica of the original flow):
  * paper type → month/semester → grade → subject (filtered by enabled
  * controls), AJAX generate, paper preview with sections A/B/C,

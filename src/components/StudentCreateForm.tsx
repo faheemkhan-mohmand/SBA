@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Add Student form (exact replica): manual entry + Excel import card.
  */
 "use client";

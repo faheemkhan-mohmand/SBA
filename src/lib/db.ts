@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Prisma client singleton. All database access goes through the ORM
  * (fully parameterized queries — safe SQL by construction).
  */

@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * POST /api/results/store — save per-student per-question marks for a
  * generated paper (upsert: re-entering marks updates them).
  */

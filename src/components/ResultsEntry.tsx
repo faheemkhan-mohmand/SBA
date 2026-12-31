@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Add Student Result (exact replica of the original flow):
  * select paper criteria → fetch paper (AJAX) → questions reference panel
  * → per-student per-question marks grid with live totals →

@@ -1,6 +1,6 @@
-# SBA Portal — Community Project (v3.1.0)
+# SBA Portal ()
 
-Exact functional clone of the School Based Assessment (SBA) portal —
+Exact functional clone of the School Based Assessment (SBA) portal
 Next.js 15 + Prisma, multi-school SaaS with super-admin console.
 
 ## Quick start (local, SQLite)

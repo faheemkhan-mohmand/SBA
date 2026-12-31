@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Super-admin paper-controls manager: create/edit/toggle the paper
  * generation windows (type + grades + subjects + year) that drive the
  * Generate Papers screen and the login-page banner.

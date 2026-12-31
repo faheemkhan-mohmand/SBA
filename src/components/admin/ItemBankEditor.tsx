@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * ItemBankEditor — create / edit a single item-bank question (English +
  * Urdu variants, MCQ options, model answer) and bulk JSON import.
  * Used by the admin item-bank page; the list itself is server-rendered.

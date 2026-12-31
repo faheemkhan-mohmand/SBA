@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * /school/promotions — Promote Students page. Exact replica of the live
  * portal flow: the list shows students of the PREVIOUS academic year (the
  * promotion source), with per-row Promote / Archive actions and Undo for

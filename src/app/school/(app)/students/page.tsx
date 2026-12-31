@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * /school/students — Manage Students (exact replica): filter bar
  * (academic year, grade, section, status, search + Go) and the students
  * table with all columns and row actions.

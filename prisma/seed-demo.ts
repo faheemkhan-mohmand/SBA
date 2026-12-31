@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * OPTIONAL demo data (`npm run db:seed-demo`) — NOT run by default.
  * The platform starts empty: create your admin + first school at /setup.
  * This script only adds SAMPLE item-bank questions (so paper generation

@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * POST /api/results/fetch-paper — replica of the original AJAX endpoint:
  * returns the generated paper, its questions, the grade's students and
  * any already-entered marks.

@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * POST /api/admin/change-password — super-admin self-service password
  * change (current + new + confirmation). Zod-validated, bcrypt-hashed.
  */

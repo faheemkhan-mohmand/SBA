@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Edit Student form (exact replica of the create form, prefilled,
  * "Update Student" submit).
  */

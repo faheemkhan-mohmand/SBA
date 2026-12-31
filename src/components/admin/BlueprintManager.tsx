@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Admin paper-blueprint manager: design professional paper structures
  * (MCQ / RRQ / ERQ counts, duration, printed instructions). The ACTIVE
  * blueprint for a paper type is what schools get when they generate.

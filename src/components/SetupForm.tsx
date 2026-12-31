@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * First-run setup form: creates the super-admin + the first school.
  * Zero hardcoded data — this is the platform's only bootstrap.
  */

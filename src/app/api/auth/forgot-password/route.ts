@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * POST /api/auth/forgot-password — record a password reset request.
  * Always answers the same way so the endpoint cannot be used to
  * enumerate registered emails. Wire a mail provider for delivery.
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
     where: { email: parsed.data.email.toLowerCase() },
   });
   if (school) {
-    // Community edition: log the request server-side.
+    // SBA Portal: log the request server-side.
     // Integrate a mail provider here (see README → Password reset emails).
     console.info(
       `[forgot-password] reset requested for EMIS ${school.emisCode} (${school.email})`

@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * School-scoped helpers: resolve the current school record from the
  * session (tenancy anchor for every school-side query).
  */

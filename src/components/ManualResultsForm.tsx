@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Add Manual Results (exact replica): exam type / month / semester /
  * grade / subject / total marks → Load Students → obtained marks per
  * student → Save Results.

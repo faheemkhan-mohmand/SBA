@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Root layout: global fonts (Poppins + Urdu Nastaliq), base metadata, JSON-LD.
  */
 import type { Metadata, Viewport } from "next";
@@ -10,11 +10,11 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "SBA Portal — School Based Assessment Portal (Community Project)",
+    default: "SBA Portal — School Based Assessment Portal (SBA Portal)",
     template: "%s | SBA Portal",
   },
   description:
-    "SBA Portal community edition — a modern, fast and secure School Based Assessment portal for generating assessment papers, managing students and recording results. Open community project built with Next.js.",
+    "SBA Portal SBA Portal — a modern, fast and secure School Based Assessment portal for generating assessment papers, managing students and recording results. Open SBA Portal built with Next.js.",
   keywords: [
     "SBA Portal",
     "School Based Assessment",
@@ -23,23 +23,23 @@ export const metadata: Metadata = {
     "school management",
     "students results",
     "EMIS",
-    "community project",
+    "SBA Portal",
     "Next.js",
   ],
-  authors: [{ name: "SBA Portal Community" }],
+  authors: [{ name: "SBA Portal" }],
   applicationName: "SBA Portal",
   category: "education",
   openGraph: {
     type: "website",
     siteName: "SBA Portal",
-    title: "SBA Portal — School Based Assessment (Community Project)",
+    title: "SBA Portal — School Based Assessment (SBA Portal)",
     description:
-      "Generate assessment papers, manage students and record results. A fast, secure community rebuild of the SBA portal.",
+      "Generate assessment papers, manage students and record results in a fast, secure School Based Assessment portal.",
     url: SITE_URL,
   },
   twitter: {
     card: "summary_large_image",
-    title: "SBA Portal — Community Project",
+    title: "SBA Portal",
     description:
       "Modern School Based Assessment portal: paper generator, students, results.",
   },
@@ -79,7 +79,7 @@ export default function RootLayout({
               url: SITE_URL,
               logo: `${SITE_URL}/assets/img/spa-logo.png`,
               description:
-                "Community edition of the School Based Assessment portal: EMIS school login, paper generator with answer keys, student management and results.",
+                "SBA Portal of the School Based Assessment portal: EMIS school login, paper generator with answer keys, student management and results.",
             }),
           }}
         />

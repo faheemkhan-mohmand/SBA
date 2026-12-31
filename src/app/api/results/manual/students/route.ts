@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * POST /api/results/manual/students — list the grade's students with any
  * existing manual result for the selection (for prefill).
  */

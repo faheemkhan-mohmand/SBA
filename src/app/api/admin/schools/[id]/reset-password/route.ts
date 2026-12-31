@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * POST /api/admin/schools/[id]/reset-password — super-admin sets a new
  * school login password.
  */

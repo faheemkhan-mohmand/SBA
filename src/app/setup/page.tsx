@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * /setup — first-run bootstrap. Only accessible while no super-admin
  * exists; afterwards it always redirects to the school login.
  */
@@ -58,7 +58,7 @@ export default async function SetupPage() {
 
                   <hr className="my-4" />
                   <p className="text-muted small text-center mb-0">
-                    SBA Portal — Community Project · the platform starts with zero data; grades,
+                    SBA Portal · the platform starts with zero data; grades,
                     subjects and paper windows are created automatically as reference data.
                   </p>
                 </div>

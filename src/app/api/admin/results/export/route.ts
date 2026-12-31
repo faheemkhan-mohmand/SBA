@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * GET /api/admin/results/export — CSV export of platform results with the
  * same filters as the admin Results Overview page (school, type, semester,
  * district, student query).

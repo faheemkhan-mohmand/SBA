@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * /school/paper-generator — SBA Paper Generator page. Grades are scoped to
  * the school's level exactly like the live portal (a Middle school only
  * sees Grade-6…8).

@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Change Password card (exact replica of the dashboard form).
  */
 "use client";

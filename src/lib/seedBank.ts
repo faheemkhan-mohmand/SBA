@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Seeds the starter item bank (see starterBank.ts) — called by first-run
  * /setup so paper generation works immediately. The bank is ordinary
  * item-bank content: the admin can edit, import or delete any question

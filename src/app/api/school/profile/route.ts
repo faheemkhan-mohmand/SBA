@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * PATCH /api/school/profile — school self-service profile editing.
  * A signed-in school may update its own contact/identity-adjacent data:
  * name, head teacher, phone, email, district, tehsil.

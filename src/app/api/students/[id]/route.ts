@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * PUT  /api/students/[id] — update a student.
  * DELETE /api/students/[id] — delete a student (school-scoped).
  */

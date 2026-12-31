@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * App shell fragment: navbar + sidebar + content + footer + back-to-top.
  * Rendered inside the authenticated /school/(app) layout.
  */

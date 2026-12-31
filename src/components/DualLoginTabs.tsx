@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Dual login tabs — ONE entry page for both portal roles:
  *  - 🏫 School: EMIS code + password (existing flow)
  *  - 🛡 Admin:  platform email + password (super-admin console)

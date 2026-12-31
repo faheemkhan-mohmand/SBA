@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * POST /api/results/import — import marks from the Excel template
  * (student_code, student_name, Q1..Qn).
  */
@@ -7,6 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
 import ExcelJS from "exceljs";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
+import { logEvent } from "@/lib/log";
 
 export async function POST(request: NextRequest) {
   const session = await getSession();
@@ -130,6 +131,17 @@ export async function POST(request: NextRequest) {
         });
       }
       imported++;
+    }
+
+    const school = await prisma.school.findUnique({ where: { id: session.schoolId }, select: { name: true, tehsil: true } });
+    if (imported > 0) {
+      await logEvent({
+        actionType: "results_recorded",
+        description: "Results recorded from paper #" + paper.id + " for " + imported + " student(s).",
+        schoolId: session.schoolId,
+        schoolName: school?.name ?? session.schoolName,
+        tehsilName: school?.tehsil ?? null,
+      });
     }
 
     return NextResponse.json({

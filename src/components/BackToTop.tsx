@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Back-to-top floating button (exact replica of the portal's #back-to-top).
  */
 "use client";

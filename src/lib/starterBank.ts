@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Starter item bank (OPTIONAL, fully editable/deletable from the admin
  * console → Item Bank). Seeded by first-run /setup so paper generation is
  * usable immediately — the admin can edit, import or delete every question.
@@ -542,7 +542,7 @@ export const STARTER_BANK: BankSet[] = [
         ur: { q: "کھانے سے پہلے ہمیں کیا کرنا چاہیے؟", answer: "صابن سے ہاتھ دھونا چاہئیں۔" },
       },
       {
-        en: { q: "Name two helpers in our community.", answer: "Doctor, teacher, farmer, police (any two)" },
+        en: { q: "Name two helpers in our neighborhood.", answer: "Doctor, teacher, farmer, police (any two)" },
         ur: { q: "ہماری معاشرے کے دو مددگاروں کے نام لکھیں۔", answer: "ڈاکٹر، استاد، کسان، پولیس (کوئی دو)" },
       },
       {
@@ -638,7 +638,7 @@ export const STARTER_BANK: BankSet[] = [
     ],
     erq: [
       {
-        en: { q: "Write five sentences about the importance of cleanliness in our community.", answer: "Any five sensible sentences on hygiene and community cleanliness." },
+        en: { q: "Write five sentences about the importance of cleanliness in our surroundings.", answer: "Any five sensible sentences on hygiene and keeping the local environment clean." },
         ur: { q: "معاشرے میں صفائی کی اہمیت پر پانچ جملے لکھیں۔", answer: "صفائی سے متعلق کوئی پانچ درست جملے۔" },
       },
       {
@@ -728,7 +728,7 @@ export const STARTER_BANK: BankSet[] = [
         ur: { q: "”آبادی میں اضافہ اور اس کے اثرات“ پر پیراگراف لکھیں۔", answer: "وسائل پر دباؤ، تعلیم و صحت، بے روزگاری پر درست نکات۔" },
       },
       {
-        en: { q: "Describe five qualities of a good citizen.", answer: "Any five: honesty, hard work, tolerance, law-abiding, community service." },
+        en: { q: "Describe five qualities of a good citizen.", answer: "Any five: honesty, hard work, tolerance, law-abiding, helping others." },
         ur: { q: "ایک اچھے شہری کی پانچ خوبیاں لکھیں۔", answer: "سچائی، محنت، بردباری، قانون کی پابندی، معاشرتی خدمت (کوئی پانچ)۔" },
       },
     ],

@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Web app manifest — modern installable-app metadata (PWA-ready).
  */
 import type { MetadataRoute } from "next";

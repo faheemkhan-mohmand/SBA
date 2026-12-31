@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Main navbar (exact replica of the portal chrome): hamburger toggle,
  * SBA brand, School Admin label + gear dropdown with logout.
  */

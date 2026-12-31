@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * GET /api/students/sample — download the Excel import sample
  * (same columns as the original: academic_year, grade, student_name,
  *  father_name, gender, section, roll_number, dob, b_form).

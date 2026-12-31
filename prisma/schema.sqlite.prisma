@@ -1,7 +1,7 @@
-// SBA Portal — Community Project
-// Prisma schema — PostgreSQL (deploy target: Supabase).
-// SBA Portal — Community Project
+// SBA Portal
 // SQLite twin of schema.prisma for quick local runs (`npm run db:push:local`).
+// All database access goes through the Prisma ORM (fully parameterized
+// safe SQL by construction) and every school-scoped query re-checks
 // ownership in the service layer. See supabase/policies.sql for optional
 // Row Level Security policies on top.
 
@@ -39,13 +39,21 @@ model School {
   emisCode            String           @unique
   passwordHash        String
   name                String
-  level               String // Primary | Middle | High
+  level               String // Primary | Middle | High | Higher Secondary
   zone                String // Summer Zone | Winter Zone
-  district            String
-  tehsil              String
+  district            String // denormalised district name (kept in sync with districtRef)
+  tehsil              String // denormalised tehsil name (kept in sync with tehsilRef)
   headTeacher         String
   phone               String?
   email               String?
+  schoolType          String           @default("E&SED") // E&SED | MAEF | ESEF | Double Shift | Outsourced
+  gender              String?          // Male | Female
+  headTeacherPhone    String?
+  numberOfTeachers    Int              @default(0)
+  districtId          Int?
+  tehsilId            Int?
+  districtRef         District?        @relation(fields: [districtId], references: [id], onDelete: SetNull)
+  tehsilRef           Tehsil?          @relation(fields: [tehsilId], references: [id], onDelete: SetNull)
   currentAcademicYear String           @default("2026-27")
   isActive            Boolean          @default(true)
   createdAt           DateTime         @default(now())
@@ -55,6 +63,8 @@ model School {
   papers              Paper[]
   promotions          PromotionBatch[]
 
+  @@index([districtId])
+  @@index([tehsilId])
   @@map("schools")
 }
 
@@ -67,9 +77,10 @@ model Grade {
   order    Int                 @unique
   students Student[]
   results  Result[]
-  items    ItemBankQuestion[]
-  papers   Paper[]
-  subjects SubjectGrade[]
+  items        ItemBankQuestion[]
+  papers       Paper[]
+  subjects     SubjectGrade[]
+  paperFormats PaperFormat[]
 
   @@map("grades")
 }
@@ -78,13 +89,17 @@ model Grade {
 // Subjects — reference data created at setup (editable by admin)
 // ─────────────────────────────────────────────────────────────
 model Subject {
-  id      Int                 @id @default(autoincrement())
-  name    String              @unique // English, Urdu, Mathematics, …
-  hasUrdu Boolean             @default(false) // subject itself taught in Urdu medium
-  grades  SubjectGrade[]
-  items   ItemBankQuestion[]
-  results Result[]
-  papers  Paper[]
+  id           Int                 @id @default(autoincrement())
+  name         String              @unique // English, Urdu, Mathematics, …
+  code         String?             // short code shown in admin (e.g. CE, Urdu)
+  description  String?
+  paperType    String              @default("system") // system | manual
+  hasUrdu      Boolean             @default(false) // subject itself taught in Urdu medium
+  grades       SubjectGrade[]
+  items        ItemBankQuestion[]
+  results      Result[]
+  papers       Paper[]
+  paperFormats PaperFormat[]
 
   @@map("subjects")
 }
@@ -147,11 +162,28 @@ model ItemBankQuestion {
   optionBUr     String?
   optionCUr     String?
   optionDUr     String?
+  stimulus      String? // shared stimulus text shown above the question
   correctOption String? // A | B | C | D
   answerNotes   String? // model answer for RRQ/ERQ
   marks         Int      @default(1)
-  semester      Int? // 1 | 2 (null = both)
+  totalMarks    Int      @default(0)
+  semester      String? // Fall | Spring (legacy rows may be null)
   difficulty    String   @default("medium") // easy | medium | hard
+  category      String? // Knowledge | application | understand
+  slo           String?
+  sloNo         String?
+  zone          String? // Summer Zone | Winter Zone
+  month         String? // January…December (formative papers)
+  skill         String?
+  itemImage     String?
+  optionType    String   @default("text") // text | image
+  optionAImage  String?
+  optionBImage  String?
+  optionCImage  String?
+  optionDImage  String?
+  possibleAnswers String?
+  markingHints  String?
+  rubric        String?
   isActive      Boolean  @default(true)
   createdAt     DateTime @default(now())
 
@@ -164,15 +196,20 @@ model ItemBankQuestion {
 // are currently enabled (admin-configured windows)
 // ─────────────────────────────────────────────────────────────
 model PaperControl {
-  id           Int      @id @default(autoincrement())
-  paperType    String // formative | semester
-  semester     Int? // 1 | 2 (null = both semesters)
-  gradeIds     String // JSON array of grade ids
-  subjectIds   String // JSON array of subject ids
-  zone         String? // optional zone restriction (Summer/Winter)
-  academicYear String
-  isActive     Boolean  @default(true)
-  createdAt    DateTime @default(now())
+  id               Int       @id @default(autoincrement())
+  paperType        String // formative | semester
+  semester         Int? // legacy: 1 | 2 (null = both semesters)
+  gradeIds         String // JSON array of grade ids
+  subjectIds       String // JSON array of subject ids
+  zone             String? // zone restriction: "Summer Zone" | "Winter Zone" | null (all)
+  allowedMonths    String    @default("") // comma separated month names (formative)
+  allowedSemesters String    @default("") // comma separated: Fall,Spring
+  scheduleStart    DateTime? // optional schedule window start
+  scheduleEnd      DateTime? // optional schedule window end
+  academicYear     String
+  isActive         Boolean   @default(true)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   @@map("paper_controls")
 }
@@ -223,23 +260,29 @@ model ResultItem {
 // Generated papers log (paper generator history)
 // ─────────────────────────────────────────────────────────────
 model Paper {
-  id           Int      @id @default(autoincrement())
-  schoolId     Int
-  school       School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  gradeId      Int
-  grade        Grade    @relation(fields: [gradeId], references: [id])
-  subjectId    Int
-  subject      Subject  @relation(fields: [subjectId], references: [id])
-  academicYear String
-  paperType    String   @default("semester") // formative | semester
-  month        String? // January…December (formative)
-  semester     Int // 1 | 2
-  medium       String // English | Urdu
-  totalMarks   Int
-  mcqCount     Int      @default(0)
-  crqCount     Int      @default(0)
-  itemIds      String // JSON array of used item ids
-  createdAt    DateTime @default(now())
+  id             Int      @id @default(autoincrement())
+  schoolId       Int? // null for papers generated from the admin console
+  school         School?  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  gradeId        Int
+  grade          Grade    @relation(fields: [gradeId], references: [id])
+  subjectId      Int
+  subject        Subject  @relation(fields: [subjectId], references: [id])
+  tehsilName     String? // tehsil chosen in the admin paper generator
+  academicYear   String
+  paperType      String   @default("semester") // formative | semester
+  month          String? // January…December (formative)
+  semester       Int // 1 | 2
+  medium         String // English | Urdu
+  formatVersion  Int      @default(1)
+  totalMarks     Int
+  totalQuestions Int      @default(0)
+  mcqCount       Int      @default(0)
+  rrqCount       Int      @default(0)
+  erqCount       Int      @default(0)
+  crqCount       Int      @default(0)
+  itemIds        String // JSON array of used item ids
+  createdBy      String   @default("school") // school | admin
+  createdAt      DateTime @default(now())
 
   @@index([schoolId])
   @@map("papers")
@@ -287,4 +330,141 @@ model PromotionBatch {
 
   @@index([schoolId])
   @@map("promotion_batches")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Live-console parity: reference data (districts / tehsils /
+// academic years / zone settings), login alerts, district roles,
+// paper formats and the system activity log.
+// ─────────────────────────────────────────────────────────────
+model District {
+  id        Int               @id @default(autoincrement())
+  name      String            @unique
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  tehsils   Tehsil[]
+  schools   School[]
+  managers  DistrictManager[]
+
+  @@map("districts")
+}
+
+model Tehsil {
+  id         Int      @id @default(autoincrement())
+  name       String
+  districtId Int
+  district   District @relation(fields: [districtId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  schools    School[]
+
+  @@unique([districtId, name])
+  @@index([districtId])
+  @@map("tehsils")
+}
+
+model AcademicYear {
+  id        Int      @id @default(autoincrement())
+  label     String   @unique // YYYY-YY, e.g. 2026-27
+  createdAt DateTime @default(now())
+
+  @@map("academic_years")
+}
+
+model ZoneSetting {
+  id                  Int      @id @default(autoincrement())
+  zone                String   @unique // "Summer Zone" | "Winter Zone"
+  currentAcademicYear String
+  promotionYear       String?
+  updatedBy           String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@map("zone_settings")
+}
+
+model LoginAlert {
+  id        Int      @id @default(autoincrement())
+  title     String?
+  message   String
+  type      String   @default("info") // success | info | warning | danger
+  status    String   @default("active") // active | inactive
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, sortOrder])
+  @@map("login_alerts")
+}
+
+model DistrictManager {
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String    @unique
+  phone        String?
+  role         String // district_manager | maef_district_manager | esef_district_manager | outsource_district_manager | esef_admin | maef_admin | outsource_admin | dcte | directorate
+  districtId   Int?
+  district     District? @relation(fields: [districtId], references: [id], onDelete: SetNull)
+  gender       String? // Male | Female
+  passwordHash String
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([districtId])
+  @@map("district_managers")
+}
+
+model SystemLog {
+  id          Int      @id @default(autoincrement())
+  actionType  String // login | generate_paper | student_promotion | promotion_undo | school_registered | results_recorded
+  description String
+  schoolId    Int?
+  schoolName  String?
+  tehsilName  String?
+  createdAt   DateTime @default(now())
+
+  @@index([actionType, createdAt])
+  @@index([schoolId])
+  @@map("system_logs")
+}
+
+model PaperFormat {
+  id             Int      @id @default(autoincrement())
+  gradeId        Int
+  grade          Grade    @relation(fields: [gradeId], references: [id], onDelete: Cascade)
+  subjectId      Int
+  subject        Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  paperType      String // formative | semester
+  version        Int      @default(1)
+  perMonthQs     Int      @default(0)
+  mcqEasy        Int      @default(0)
+  mcqMedium      Int      @default(0)
+  mcqHard        Int      @default(0)
+  mcqKnowledge   Int      @default(0)
+  mcqApplication Int      @default(0)
+  mcqUnderstand  Int      @default(0)
+  rrqEasy        Int      @default(0)
+  rrqMedium      Int      @default(0)
+  rrqHard        Int      @default(0)
+  rrqKnowledge   Int      @default(0)
+  rrqApplication Int      @default(0)
+  rrqUnderstand  Int      @default(0)
+  erqEasy        Int      @default(0)
+  erqMedium      Int      @default(0)
+  erqHard        Int      @default(0)
+  erqKnowledge   Int      @default(0)
+  erqApplication Int      @default(0)
+  erqUnderstand  Int      @default(0)
+  totalMcq       Int      @default(0)
+  totalRrq       Int      @default(0)
+  totalErq       Int      @default(0)
+  totalQuestions Int      @default(0)
+  totalMarks     Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([gradeId, subjectId, paperType, version])
+  @@index([paperType])
+  @@map("paper_formats")
 }

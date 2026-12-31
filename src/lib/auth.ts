@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Auth: two session surfaces, both signed httpOnly JWT cookies (jose).
  *  - School session (sba_session): EMIS code + password login
  *  - Admin session  (sba_admin):   platform super-admin (email + password)
@@ -35,7 +35,7 @@ let cachedSecret: Uint8Array | null = null;
  * Priority:
  *  1. AUTH_SECRET from the environment (recommended in production).
  *  2. An auto-generated secret persisted to `<project>/.auth-secret`
- *     (git-ignored). This keeps the app fully working out of the box —
+ *     (git-ignored). This keeps the app fully working out of the box
  *     first run generates it, restarts reuse it, so sessions survive.
  */
 function getSecretKey(): Uint8Array {

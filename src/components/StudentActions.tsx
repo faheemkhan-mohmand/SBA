@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Per-row action buttons: View / History / Edit / Delete (exact replica
  * of the Manage Students actions column).
  */

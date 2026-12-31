@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * Logout form (exact replica of the dashboard "Logout" button).
  */
 "use client";

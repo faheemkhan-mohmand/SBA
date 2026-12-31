@@ -1,5 +1,5 @@
 /**
- * SBA Portal — Community Project
+ * SBA Portal
  * /admin/settings — super-admin account settings (change own password).
  */
 import { redirect } from "next/navigation";
